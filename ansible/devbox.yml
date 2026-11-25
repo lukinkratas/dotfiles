@@ -85,13 +85,11 @@
           - nodejs
           - npm
           - golang-go
-          - hcloud-cli
           - zsh
           - terraform
           - gnupg
           # bun
           - google-cloud-cli
-          # hcloud
           - docker-ce
           - docker-ce-cli
           - containerd.io
