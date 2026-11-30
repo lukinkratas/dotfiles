@@ -40,17 +40,17 @@
         signed_by: https://packages.cloud.google.com/apt/doc/apt-key.gpg
         state: present
 
-    - name: Add Docker apt repo
-      become: true
-      ansible.builtin.deb822_repository:
-        name: docker
-        types: deb
-        uris: https://download.docker.com/linux/ubuntu
-        suites: "{{ ansible_facts['distribution_release'] }}"
-        components: stable
-        architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
-        signed_by: https://download.docker.com/linux/ubuntu/gpg
-        state: present
+    # - name: Add Docker apt repo
+    #   become: true
+    #   ansible.builtin.deb822_repository:
+    #     name: docker
+    #     types: deb
+    #     uris: https://download.docker.com/linux/ubuntu
+    #     suites: "{{ ansible_facts['distribution_release'] }}"
+    #     components: stable
+    #     architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
+    #     signed_by: https://download.docker.com/linux/ubuntu/gpg
+    #     state: present
 
     - name: Add Claude Code apt repo
       become: true
@@ -90,18 +90,17 @@
           - gnupg
           # bun
           - google-cloud-cli
-          - docker-ce
-          - docker-ce-cli
-          - containerd.io
-          - docker-buildx-plugin
-          - docker-compose-plugin
+          # - docker-ce
+          # - docker-ce-cli
+          # - containerd.io
+          # - docker-buildx-plugin
+          # - docker-compose-plugin
           # ollama
           # codex
           - claude-code
           # antigravity-cli
         state: present
         update_cache: true
-        cache_valid_time: 3600
 
     - name: Install uv
       ansible.builtin.shell:
@@ -148,26 +147,26 @@
         #     - voice0726/herdr-jump-number
         #   notify: Restart herdr auto-title
 
-    - name: Install AWS CLI v2
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
-        executable: /bin/bash
-        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/aws"
+    # - name: Install AWS CLI v2
+    #   ansible.builtin.shell:
+    #     cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+    #     executable: /bin/bash
+    #     creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/aws"
 
-    - name: Add user to docker group
-      become: true
-      ansible.builtin.user:
-        name: "{{ ansible_facts['user_id'] }}"
-        groups: docker
-        append: true
+    # - name: Add user to docker group
+    #   become: true
+    #   ansible.builtin.user:
+    #     name: "{{ ansible_facts['user_id'] }}"
+    #     groups: docker
+    #     append: true
 
     # - name: Reset SSH connection to apply group membership
     #   ansible.builtin.meta: reset_connection
 
-    - name: Install Claude plugins
-      ansible.builtin.command: "claude plugin install {{ item }}"
-      loop:
-        - mattpocock-skills@claude-plugins-official
+    # - name: Install Claude plugins
+    #   ansible.builtin.command: "claude plugin install {{ item }}"
+    #   loop:
+    #     - mattpocock-skills@claude-plugins-official
 
     # - name: pi
     #   block:
@@ -181,6 +180,13 @@
     #       loop:
     #         - npm:pi-web-access
     #         - npm:pi-model-sync
+
+    - name: Install Databricks CLI
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+        executable: /bin/bash
+        creates: /usr/local/bin/databricks
+      become: true
 
     - name: Set zsh as default shell
       become: true
@@ -202,3 +208,47 @@
         chdir: "{{ ansible_facts['env']['HOME'] }}/dotfiles"
       register: stow
       changed_when: "'LINK' in stow.stderr"
+
+    - name: Create project folder in HOME
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/projects"
+        state: directory
+        mode: "0755"
+
+    # - name: Ensure .ssh dir
+    #   ansible.builtin.file:
+    #     path: /home/dev/.ssh
+    #     path: "{{ ansible_facts['env']['HOME'] }}/.ssh"
+    #     state: directory
+    #     owner: dev
+    #     mode: "0700"
+
+    - name: Generate SSH keys
+      community.crypto.openssh_keypair:
+        path: "{{ ansible_facts['env']['HOME'] }}/.ssh/id_ed25519"
+        type: ed25519
+        comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
+        owner: dev
+        group: dev
+      register: devbox_key
+
+    - name: Show public key (paste into GitHub → Settings → SSH keys)
+      ansible.builtin.debug:
+        msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
+      when: devbox_key.changed
+
+    # - name: Set git user.name
+    #   community.general.git_config:
+    #     scope: global
+    #     name: user.name
+    #     value: "Your Name"
+    #   become: true
+    #   become_user: dev
+
+    # - name: Set git user.email
+    #   community.general.git_config:
+    #     scope: global
+    #     name: user.email
+    #     value: "you@example.com"
+    #   become: true
+    #   become_user: dev
