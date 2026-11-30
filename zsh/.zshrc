@@ -283,7 +283,6 @@ EOF
   ssh $name 'cloud-init status --wait' >/dev/null
 
   echo "You can 'ssh $name' now."
-
   echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
 }
 
