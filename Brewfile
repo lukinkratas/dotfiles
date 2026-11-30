@@ -7,7 +7,7 @@ tap "oven-sh/bun"
 # Formulae
 brew "jandedobbeleer/oh-my-posh/oh-my-posh"
 brew "hashicorp/tap/terraform"
-brew "databricks/tap/databricks"
+brew "databricks/tap/databricks", trusted: true
 brew "oven-sh/bun/bun"
 brew "ripgrep"
 brew "fzf"
