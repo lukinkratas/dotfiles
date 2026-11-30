@@ -242,6 +242,12 @@ alias dbxbr="databricks bundle run"
 alias dbxbrm="databricks bundle destroy" # (profile)
 alias dbxtls="databricks tables list" # catalog schema (profile)
 
+# ----- gcloud -----
+alias gcal="gcloud auth login"
+alias gcaadl="gcloud auth application-default login" # for terraform or SDK
+alias gcpls="gcloud projects list"
+alias gcsls="gcloud storage ls"
+
 # ----- hcloud -----
 alias hcs="hcloud server"
 alias hcsls="hcloud server list"
