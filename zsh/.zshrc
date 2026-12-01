@@ -283,6 +283,17 @@ Host $name
   PreferredAuthentications publickey
   IdentityFile ~/.ssh/id_ed25519_hetzner
   IdentitiesOnly yes
+
+Host $name-fwd
+  HostName $ip
+  Port 2222
+  User dev
+  StrictHostKeyChecking accept-new
+  PreferredAuthentications publickey
+  IdentityFile ~/.ssh/id_ed25519_hetzner
+  IdentitiesOnly yes
+  LocalForward 8020 localhost:8020
+  ExitOnForwardFailure yes
 EOF
 
   # removes the old host key for that IP and port from ~/.ssh/known_hosts.
@@ -290,7 +301,7 @@ EOF
   echo "SSH config written: $filepath"
 
   echo "Waiting for SSH..."
-  until ssh -o ConnectTimeout=5 $name true &>/dev/null; do sleep 5; done
+  until ssh -o ConnectTimeout=5 -o BatchMode=yes $name true &>/dev/null; do sleep 5; done
   ssh $name 'cloud-init status --wait' >/dev/null
 
   echo "You can 'ssh $name' and 'ssh $name-fwd' now."
@@ -300,9 +311,11 @@ EOF
 function hcsrm() {
   [[ $# -ne 1 ]] && echo "Usage: $0 <name>" >&2 && return 1
   local name="$1"
+  local ip=$(hcloud server ip "$name" 2>/dev/null)
 
-  hcloud server delete $name
-  rm "$HOME/.ssh/config.d/$name"
+  hcloud server delete $name || return 1
+  rm -fv "$HOME/.ssh/config.d/$name"
+  [[ -n $ip ]] && ssh-keygen -R "[$ip]:2222" &>/dev/null
 }
 
 # ----- functions -----

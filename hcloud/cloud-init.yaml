@@ -29,7 +29,8 @@ write_files:
       KbdInteractiveAuthentication no
       ChallengeResponseAuthentication no
       MaxAuthTries 2
-      AllowTcpForwarding no
+      AllowTcpForwarding local
+      PermitOpen localhost:8020 127.0.0.1:8020
       X11Forwarding no
       AllowAgentForwarding no
       AuthorizedKeysFile .ssh/authorized_keys
