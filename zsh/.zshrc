@@ -4,12 +4,13 @@ export EDITOR=nvim
 export PATH="$PATH:$HOME/.antigravity/antigravity/bin:$HOME/.local/bin"
 export XDG_CONFIG_HOME="$HOME/.config"
 
-# add Homebrew to PATH
-eval "$(/opt/homebrew/bin/brew shellenv zsh)"
+# add Homebrew to PATH if MacOS
+[[ -f /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
 
-# Setup fzf key bindings and fuzzy completion
+# Setup fzf key bindings and fuzzy completion if MacOS
 source <(fzf --zsh)
-source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+[[ $OSTYPE == darwin* ]] && source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # The next line updates PATH for the Google Cloud SDK.
 [[ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]] && source "$HOME/google-cloud-sdk/path.zsh.inc"
@@ -242,11 +243,15 @@ alias dbxbr="databricks bundle run"
 alias dbxbrm="databricks bundle destroy" # (profile)
 alias dbxtls="databricks tables list" # catalog schema (profile)
 
+# ----- aws cli -----
+alias asls="aws s3 ls"
+
 # ----- gcloud -----
 alias gcal="gcloud auth login"
 alias gcaadl="gcloud auth application-default login" # for terraform or SDK
-alias gcpls="gcloud projects list"
+alias gcprojls="gcloud projects list"
 alias gcsls="gcloud storage ls"
+alias gcsetproj="gcloud config set project"
 
 # ----- hcloud -----
 alias hcs="hcloud server"
@@ -288,8 +293,8 @@ EOF
   until ssh -o ConnectTimeout=5 $name true &>/dev/null; do sleep 5; done
   ssh $name 'cloud-init status --wait' >/dev/null
 
-  echo "You can 'ssh $name' now."
-  echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
+  echo "You can 'ssh $name' and 'ssh $name-fwd' now."
+  [[ -f "$HOME/dotfiles/ansible/$name.yml" ]] && echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
 }
 
 function hcsrm() {

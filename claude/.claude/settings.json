@@ -45,6 +45,7 @@
   },
   "disableRemoteControl": true,
   "disableClaudeAiConnectors": true,
+  "attribution": false,
   "enableArtifact": false,
   "model": "opus",
   "hooks": {
