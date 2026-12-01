@@ -106,7 +106,7 @@
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | sh
         executable: /bin/bash
-        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/uv"
+        creates: ~/.local/bin/uv
       environment:
         UV_NO_MODIFY_PATH: "1"
 
@@ -114,7 +114,7 @@
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://ohmyposh.dev/install.sh | bash -s
         executable: /bin/bash
-        creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/oh-my-posh"
+        creates: ~/.local/bin/oh-my-posh
 
     - name: hunk
       block:
@@ -122,7 +122,7 @@
           ansible.builtin.shell:
             cmd: set -o pipefail && curl -fsSL https://hunk.dev/install.sh | sh
             executable: /bin/bash
-            creates: "{{ ansible_facts['env']['HOME'] }}/.hunk/bin/hunk"
+            creates: ~/.hunk/bin/hunk
           environment:
             HUNK_NO_MODIFY_PATH: "1"
 
@@ -138,7 +138,7 @@
           ansible.builtin.shell:
             cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
             executable: /bin/bash
-            creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/herdr"
+            creates: ~/.local/bin/herdr
 
         # - name: Install herdr plugins
         #   ansible.builtin.command: "herdr plugin install {{ item }}"
@@ -151,7 +151,7 @@
     #   ansible.builtin.shell:
     #     cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
     #     executable: /bin/bash
-    #     creates: "{{ ansible_facts['env']['HOME'] }}/.local/bin/aws"
+    #     creates: ~/.local/bin/aws
 
     # - name: Add user to docker group
     #   become: true
@@ -188,6 +188,14 @@
         creates: /usr/local/bin/databricks
       become: true
 
+    - name: Copy databricks rc
+      ansible.builtin.copy:
+        src: ~/.databrickscfg
+        dest: ~/.databrickscfg
+        owner: dev
+        group: dev
+        mode: "0644"
+
     - name: Set zsh as default shell
       become: true
       ansible.builtin.user:
@@ -197,7 +205,7 @@
     - name: Clone dotfiles
       ansible.builtin.git:
         repo: https://github.com/lukinkratas/dotfiles.git
-        dest: "{{ ansible_facts['env']['HOME'] }}/dotfiles"
+        dest: ~/dotfiles
         update: true
 
     - name: Stow packages
@@ -205,27 +213,19 @@
         cmd: >
           stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
           oh-my-posh zsh nvim lazygit claude herdr
-        chdir: "{{ ansible_facts['env']['HOME'] }}/dotfiles"
+        chdir: ~/dotfiles
       register: stow
       changed_when: "'LINK' in stow.stderr"
 
     - name: Create project folder in HOME
       ansible.builtin.file:
-        path: "{{ ansible_facts['env']['HOME'] }}/projects"
+        path: ~/projects
         state: directory
         mode: "0755"
 
-    # - name: Ensure .ssh dir
-    #   ansible.builtin.file:
-    #     path: /home/dev/.ssh
-    #     path: "{{ ansible_facts['env']['HOME'] }}/.ssh"
-    #     state: directory
-    #     owner: dev
-    #     mode: "0700"
-
     - name: Generate SSH keys
       community.crypto.openssh_keypair:
-        path: "{{ ansible_facts['env']['HOME'] }}/.ssh/id_ed25519"
+        path: ~/.ssh/id_ed25519
         type: ed25519
         comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
         owner: dev
