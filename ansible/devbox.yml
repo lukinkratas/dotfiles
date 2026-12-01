@@ -1,13 +1,17 @@
+- name: Gather facts
+  hosts: devbox
+  gather_facts: true
+  tasks: []
+
 - name: Hetzner devbox setup
   hosts: devbox
   gather_facts: true
+
+  environment:
+    PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+
   vars:
     ansible_python_interpreter: /usr/bin/python3
-
-  handlers:
-    - name: Restart herdr auto-title
-      ansible.builtin.command: herdr plugin action invoke herdr.auto-title.restart
-      changed_when: true
 
   tasks:
     - name: Add HashiCorp GPG key
@@ -140,12 +144,18 @@
             executable: /bin/bash
             creates: ~/.local/bin/herdr
 
-        # - name: Install herdr plugins
-        #   ansible.builtin.command: "herdr plugin install {{ item }}"
-        #   loop: 
-        #     - kryptamine/herdr-auto-title
-        #     - voice0726/herdr-jump-number
-        #   notify: Restart herdr auto-title
+        - name: Get installed herdr plugins
+          ansible.builtin.command: herdr plugin list
+          register: herdr_plugin_list
+          changed_when: false
+
+        - name: Install herdr plugins
+          ansible.builtin.command:
+            cmd: "herdr plugin install {{ item }} --yes"
+          loop: 
+            - kryptamine/herdr-auto-title
+            - voice0726/herdr-jump-number
+          when: item not in herdr_plugin_list.stdout
 
     # - name: Install AWS CLI v2
     #   ansible.builtin.shell:
