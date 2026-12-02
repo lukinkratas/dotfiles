@@ -19,7 +19,7 @@ ansible-playbook ansible/local_macos.yaml
 brew bundle --file=$HOME/dotfiles/Brewfile
 
 stow --target=$HOME --ignore='.*\.example' --verbose --no-folding \
-  zsh ghostty oh-my-posh nvim lazygit claude herdr omnigent
+  zsh ghostty oh-my-posh nvim lazygit claude herdr ansible
 
 # set hunk as git diff pager
 git config --global core.pager "hunk pager"

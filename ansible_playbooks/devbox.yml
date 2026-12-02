@@ -268,3 +268,9 @@
     #     value: "you@example.com"
     #   become: true
     #   become_user: dev
+
+    - name: Next steps
+      ansible.builtin.debug:
+        msg:
+        - git config --global user.name "Your name"
+        - git config --global user.email "Your email"

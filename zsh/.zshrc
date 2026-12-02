@@ -227,8 +227,13 @@ alias tfls="terraform state list"
 alias tfrm="terraform destroy"
 
 # ----- ansible -----
-alias ap="ansible-playbook --verbose"
-alias apc="ansible-playbook --verbose --check"
+function ap() {
+  [[ $# -ne 1 ]] && echo "Usage: $0 <hostname>" >&2 && return 1
+  local hostname="$1"
+  local playbook="$HOME/dotfiles/ansible_playbooks/${hostname}.yml"
+
+  ansible-playbook --verbose "$playbook" -i "$hostname,"
+}
 
 # ----- docker -----
 alias dcp="docker compose up -d"
@@ -305,7 +310,7 @@ EOF
   ssh $name 'cloud-init status --wait' >/dev/null
 
   echo "You can 'ssh $name' and 'ssh $name-fwd' now."
-  [[ -f "$HOME/dotfiles/ansible/$name.yml" ]] && echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
+  [[ -f "$HOME/dotfiles/ansible_playbooks/$name.yml" ]] && echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
 }
 
 function hcsrm() {
