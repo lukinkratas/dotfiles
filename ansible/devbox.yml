@@ -5,7 +5,7 @@
 
 - name: Hetzner devbox setup
   hosts: devbox
-  gather_facts: true
+  gather_facts: false
 
   environment:
     PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
@@ -14,12 +14,12 @@
     ansible_python_interpreter: /usr/bin/python3
 
   tasks:
-    - name: Add HashiCorp GPG key
-      become: true
-      ansible.builtin.get_url:
-        url: https://apt.releases.hashicorp.com/gpg
-        dest: /etc/apt/keyrings/hashicorp.asc
-        mode: "0644"
+    # - name: Add HashiCorp GPG key
+    #   become: true
+    #   ansible.builtin.get_url:
+    #     url: https://apt.releases.hashicorp.com/gpg
+    #     dest: /etc/apt/keyrings/hashicorp.asc
+    #     mode: "0644"
 
     - name: Add HashiCorp apt repo
       become: true
@@ -204,7 +204,13 @@
         dest: ~/.databrickscfg
         owner: dev
         group: dev
-        mode: "0644"
+        mode: "0600"
+
+    - name: Install Omnigent
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --extra databricks
+        executable: /bin/bash
+        creates: ~/.local/bin/omnigent
 
     - name: Set zsh as default shell
       become: true
@@ -222,7 +228,7 @@
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
-          oh-my-posh zsh nvim lazygit claude herdr
+          oh-my-posh zsh nvim lazygit claude herdr omnigent
         chdir: ~/dotfiles
       register: stow
       changed_when: "'LINK' in stow.stderr"
