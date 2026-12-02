@@ -103,7 +103,7 @@ alias ld='lazydocker'
 alias cc="claude"
 
 # used for prompting llms
-function prompt {
+function llm {
   local include_tree=false
   local args=()
 
@@ -144,7 +144,7 @@ function prompt {
 # https://github.com/ohmyzsh/ohmyzsh/tree/master/plugins/git
 alias gi="git init"
 alias gcp="git_config_personal"
-alias gcl="git clone"
+alias gcl="git_clone_bare"
 alias gc="git checkout"
 alias gcb="git checkout -b"
 alias gb="git branch"            # see local branches
@@ -169,19 +169,20 @@ function git_config_personal {
   git config user.email lukinkratas@seznam.cz
 }
 
-# function git_clone_bare {
-#   [[ $# -lt 1 ]] && echo "Usage: gcl <url>" >&2 && return 1
-#   local url="$1"
-#   local dir=$(basename "${url%.git}") # repo name without .git
-#
-#   git clone --bare "$url" "$dir/.bare" || return 1
-#   echo "gitdir: ./.bare" > "$dir/.git" # so git commands work from $dir/
-#   echo "Cloned into $dir"
-#   cd $dir
-#   git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" # sets refrespec (place for fetched branched)
-#   git fetch origin # fetch remote branches
-#   git_worktree_add "$(git symbolic-ref --short HEAD)"
-# }
+function git_clone_bare {
+  [[ $# -lt 1 ]] && echo "Usage: gcl <url>" >&2 && return 1
+  local url="$1"
+  local dir=$(basename "${url%.git}") # repo name without .git
+
+  git clone --bare "$url" "$dir/.bare" || return 1
+  echo "gitdir: ./.bare" > "$dir/.git" # so git commands work from $dir/
+  cd $dir
+  git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" # sets refrespec (place for fetched branched)
+  git fetch origin # fetch remote branches
+
+  local default="$(git symbolic-ref --short HEAD)"
+  git_worktree_add "$default"
+}
 
 function git_worktree_add {
   [[ $# -ne 1 ]] && echo "Usage: $0 <branch>" >&2 && return 1
@@ -191,18 +192,17 @@ function git_worktree_add {
   local common_dir
   common_dir="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
     || { echo "Not inside a git repo" >&2; return 1 }
-  local root="$(dirname "${common_dir}")"
-  local repo_name="$(basename "${root}")"
-  local folder="$(dirname "${root}")/${repo_name}-${branch//\//-}"   # sibling: ../repo-branch
+  local root="$(dirname "$common_dir")"
+  local folder="$root/${branch//\//-}"   # sibling: ../repo-branch
 
-  # Use the branch if it exists (locally then on a remote), otherwise create it
-  if git show-ref --verify --quiet "refs/heads/${branch}" \
-     || git ls-remote --exit-code --heads origin "${branch}" >/dev/null 2>&1; then
-    echo "Branch ${branch} already exists."
-    git worktree add "${folder}" "${branch}"
-  else
-    git worktree add -b "${branch}" "${folder}"
-  fi && echo "Worktree ready: ${folder}" && cd $folder
+  git fetch origin # fetch remote branches
+
+  if git show-ref --verify --quiet "refs/heads/$branch" \
+     || git show-ref --verify --quiet "refs/remotes/origin/$branch"; then  # local or remote
+    git worktree add "$folder" "$branch"
+  else  # new
+    git worktree add --no-track -b "$branch" "$folder" "origin/$default"
+  fi && echo "Worktree ready: $folder" && cd $folder
 }
 
 # ----- pre-commit -----
