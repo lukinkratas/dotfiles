@@ -1,0 +1,165 @@
+---
+- name: Local MacOS Setup
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  environment:
+    PATH: "/opt/homebrew/bin:{{ lookup('env', 'PATH') }}"
+
+  tasks:
+    - name: Clone dotfiles
+      ansible.builtin.git:
+        repo: git@github.com:lukinkratas/dotfiles.git
+        dest: "{{ lookup('env', 'HOME') }}/dotfiles"
+        update: true
+
+    - name: Bundle from brewfile
+      ansible.builtin.command: brew bundle --file={{ lookup('env', 'HOME')}}/dotfiles/Brewfile
+      register: brew_bundle
+      changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
+
+    - name: Install uv
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | sh
+        executable: /bin/bash
+        creates: ~/.local/bin/uv
+      environment:
+        UV_NO_MODIFY_PATH: "1"
+
+    - name: hunk
+      block:
+        - name: Install hunk
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://hunk.dev/install.sh | sh
+            executable: /bin/bash
+            creates: ~/.hunk/bin/hunk
+
+        - name: Use hunk as git pager
+          community.general.git_config:
+            name: core.pager
+            value: hunk pager
+            scope: global
+
+    - name: herdr
+      block:
+        - name: Install herdr
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
+            executable: /bin/bash
+            creates: ~/.local/bin/herdr
+
+        - name: List herdr plugins
+          ansible.builtin.command: herdr plugin list
+          register: herdr_plugins
+          changed_when: false
+
+        - name: Install herdr plugins
+          ansible.builtin.command:
+            cmd: "herdr plugin install {{ item }} --yes"
+          loop: 
+            - kryptamine/herdr-auto-title
+            - voice0726/herdr-jump-number
+          when: item not in herdr_plugins.stdout
+
+    - name: Install AWS CLI v2
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+        executable: /bin/bash
+        creates: ~/.local/bin/aws
+
+    - name: Install NPM packages
+      community.general.npm:
+        name: "{{ item }}"
+        global: true
+        state: latest
+      loop:
+        - cf                                # cloudflare cli
+        - "@alibaba-group/open-code-review" # ocr
+
+    - name: Stow packages
+      ansible.builtin.command:
+        cmd: >
+          stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
+          ghostty oh-my-posh zsh nvim lazygit claude herdr ansible
+        chdir: ~/dotfiles
+      register: stow_result
+      changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
+
+    - name: claude
+      block:
+        - name: Install Claude Code
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+            executable: /bin/bash
+            creates: ~/.local/bin/claude
+
+        # - name: List CC marketplaces
+        #   ansible.builtin.command: claude plugin marketplace list
+        #   register: cc_marketplaces
+        #   changed_when: false
+        #
+        # - name: Add CC marketplaces
+        #   ansible.builtin.command: "claude plugin marketplace add {{ item }}"
+        #   loop:
+        #     - DietrichGebert/ponytail
+        #   when: item not in cc_marketplaces.stdout
+
+        - name: List CC plugins
+          ansible.builtin.command: claude plugin list
+          register: cc_plugins
+          changed_when: false
+
+        - name: Install CC plugins
+          ansible.builtin.command: "claude plugin install {{ item }}"
+          loop:
+            - mattpocock-skills@claude-plugins-official
+            - ponytail@ponytail
+          when: item not in cc_plugins.stdout
+
+    - name: Install Codex
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://chatgpt.com/codex/install.sh | sh
+        executable: /bin/bash
+        creates: ~/.local/bin/codex
+
+    - name: antigravity
+      block:
+        - name: Install Antigravity CLI
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://antigravity.google/cli/install.sh | bash
+            executable: /bin/bash
+            creates: ~/.local/bin/agy
+
+        - name: List agy plugins
+          ansible.builtin.command: agy plugin list
+          register: agy_plugins
+          changed_when: false
+
+        - name: Install agy plugins
+          ansible.builtin.command: "agy plugin install {{ item }}"
+          loop:
+            - https://github.com/mattpocock/skills.git
+          when: item not in agy_plugins.stdout
+
+    - name: pi
+      block:
+    #     - name: Install pi
+    #       ansible.builtin.shell:
+    #         cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
+    #         executable: /bin/bash
+    #         creates: ~/.local/bin/pi
+
+        - name: List pi extensions
+          ansible.builtin.command: pi list
+          register: pi_list
+          changed_when: false
+
+        - name: Install pi extensions
+          ansible.builtin.command: "pi install {{ item }}"
+          loop:
+            - npm:pi-web-access
+            - npm:pi-model-sync
+            - npm:@dietrichgebert/ponytail
+          when: item not in pi_list.stdout
+

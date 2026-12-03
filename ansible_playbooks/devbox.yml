@@ -14,13 +14,6 @@
     ansible_python_interpreter: /usr/bin/python3
 
   tasks:
-    # - name: Add HashiCorp GPG key
-    #   become: true
-    #   ansible.builtin.get_url:
-    #     url: https://apt.releases.hashicorp.com/gpg
-    #     dest: /etc/apt/keyrings/hashicorp.asc
-    #     mode: "0644"
-
     - name: Add HashiCorp apt repo
       become: true
       ansible.builtin.deb822_repository:
@@ -56,17 +49,6 @@
     #     signed_by: https://download.docker.com/linux/ubuntu/gpg
     #     state: present
 
-    - name: Add Claude Code apt repo
-      become: true
-      ansible.builtin.deb822_repository:
-        name: claude-code
-        types: deb
-        uris: https://downloads.claude.ai/claude-code/apt/stable
-        suites: stable
-        components: main
-        signed_by: https://downloads.claude.ai/keys/claude-code.asc
-        state: present
-
     - name: Install apt packages
       become: true
       ansible.builtin.apt:
@@ -92,7 +74,6 @@
           - zsh
           - terraform
           - gnupg
-          # bun
           - google-cloud-cli
           # - docker-ce
           # - docker-ce-cli
@@ -100,9 +81,6 @@
           # - docker-buildx-plugin
           # - docker-compose-plugin
           # ollama
-          # codex
-          - claude-code
-          # antigravity-cli
         state: present
         update_cache: true
 
@@ -144,9 +122,9 @@
             executable: /bin/bash
             creates: ~/.local/bin/herdr
 
-        - name: Get installed herdr plugins
+        - name: List herdr plugins
           ansible.builtin.command: herdr plugin list
-          register: herdr_plugin_list
+          register: herdr_plugins
           changed_when: false
 
         - name: Install herdr plugins
@@ -155,13 +133,7 @@
           loop: 
             - kryptamine/herdr-auto-title
             - voice0726/herdr-jump-number
-          when: item not in herdr_plugin_list.stdout
-
-    # - name: Install AWS CLI v2
-    #   ansible.builtin.shell:
-    #     cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
-    #     executable: /bin/bash
-    #     creates: ~/.local/bin/aws
+          when: item not in herdr_plugins.stdout
 
     # - name: Add user to docker group
     #   become: true
@@ -172,24 +144,6 @@
 
     # - name: Reset SSH connection to apply group membership
     #   ansible.builtin.meta: reset_connection
-
-    # - name: Install Claude plugins
-    #   ansible.builtin.command: "claude plugin install {{ item }}"
-    #   loop:
-    #     - mattpocock-skills@claude-plugins-official
-
-    # - name: pi
-    #   block:
-    #     - name: Install pi
-    #       ansible.builtin.shell:
-    #         cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
-    #         executable: /bin/bash
-    #
-    #     - name: Install Pi extensions
-    #       ansible.builtin.command: "pi install {{ item }}"
-    #       loop:
-    #         - npm:pi-web-access
-    #         - npm:pi-model-sync
 
     - name: Install Databricks CLI
       ansible.builtin.shell:
@@ -205,12 +159,6 @@
         owner: dev
         group: dev
         mode: "0600"
-
-    - name: Install Omnigent
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --extra databricks
-        executable: /bin/bash
-        creates: ~/.local/bin/omnigent
 
     - name: Set zsh as default shell
       become: true
@@ -228,10 +176,47 @@
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
-          oh-my-posh zsh nvim lazygit claude herdr omnigent
+          oh-my-posh zsh nvim lazygit claude herdr
         chdir: ~/dotfiles
-      register: stow
-      changed_when: "'LINK' in stow.stderr"
+      register: stow_result
+      changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
+
+    - name: claude
+      block:
+        - name: Install Claude Code
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+            executable: /bin/bash
+            creates: ~/.local/bin/claude
+
+        # - name: List CC marketplaces
+        #   ansible.builtin.command: claude plugin marketplace list
+        #   register: cc_marketplaces
+        #   changed_when: false
+        #
+        # - name: Add CC marketplaces
+        #   ansible.builtin.command: "claude plugin marketplace add {{ item }}"
+        #   loop:
+        #     - DietrichGebert/ponytail
+        #   when: item not in cc_marketplaces.stdout
+
+        - name: List CC plugins
+          ansible.builtin.command: claude plugin list
+          register: cc_plugins
+          changed_when: false
+
+        - name: Install CC plugins
+          ansible.builtin.command: "claude plugin install {{ item }}"
+          loop:
+            - mattpocock-skills@claude-plugins-official
+            - ponytail@ponytail
+          when: item not in cc_plugins.stdout
+
+    - name: Install Omnigent
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --extra databricks
+        executable: /bin/bash
+        creates: ~/.local/bin/omnigent
 
     - name: Create project folder in HOME
       ansible.builtin.file:
@@ -268,3 +253,9 @@
         - git config --global user.name "Your name"
         - git config --global user.email "Your email"
         - gh auth login
+        - databricks auth login
+        - claude
+        - omni setup
+        - omni login
+        - omni host --server
+        - omnigent claude

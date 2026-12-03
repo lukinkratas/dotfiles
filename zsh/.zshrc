@@ -1,7 +1,7 @@
 setopt globdots
 
 export EDITOR=nvim
-export PATH="$PATH:$HOME/.local/bin:$HOME/.antigravity/antigravity/bin"
+export PATH="$PATH:$HOME/.local/bin:$HOME/.antigravity/antigravity/bin:$HOME/.hunk/bin"
 export XDG_CONFIG_HOME="$HOME/.config"
 
 # add Homebrew to PATH if MacOS
