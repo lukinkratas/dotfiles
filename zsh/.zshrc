@@ -64,6 +64,7 @@ alias rmd="rm -Rfv"
 alias rma="rm -RIv *"
 alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
+alias sshfwd="ssh -L 8020:localhost:8020"
 
 function cs {
   [[ $# -ne 1 ]] && echo "Usage: $0 <directory>" >&2 && return 1
@@ -204,6 +205,9 @@ function git_worktree_add {
     git worktree add --no-track -b "$branch" "$folder" "origin/$default"
   fi && echo "Worktree ready: $folder" && cd $folder
 }
+#
+# ----- gh cli -----
+alias ghal="gh auth login"
 
 # ----- pre-commit -----
 alias pc="pre-commit"
@@ -249,6 +253,7 @@ alias dbxbrm="databricks bundle destroy" # (profile)
 alias dbxtls="databricks tables list" # catalog schema (profile)
 
 # ----- aws cli -----
+alias al="aws login"
 alias asls="aws s3 ls"
 
 # ----- gcloud -----
@@ -288,17 +293,6 @@ Host $name
   PreferredAuthentications publickey
   IdentityFile ~/.ssh/id_ed25519_hetzner
   IdentitiesOnly yes
-
-Host $name-fwd
-  HostName $ip
-  Port 2222
-  User dev
-  StrictHostKeyChecking accept-new
-  PreferredAuthentications publickey
-  IdentityFile ~/.ssh/id_ed25519_hetzner
-  IdentitiesOnly yes
-  LocalForward 8020 localhost:8020
-  ExitOnForwardFailure yes
 EOF
 
   # removes the old host key for that IP and port from ~/.ssh/known_hosts.

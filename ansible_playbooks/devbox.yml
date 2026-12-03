@@ -253,24 +253,18 @@
         msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
       when: devbox_key.changed
 
-    # - name: Set git user.name
+    # - name: Git config
     #   community.general.git_config:
     #     scope: global
-    #     name: user.name
-    #     value: "Your Name"
-    #   become: true
-    #   become_user: dev
-
-    # - name: Set git user.email
-    #   community.general.git_config:
-    #     scope: global
-    #     name: user.email
-    #     value: "you@example.com"
-    #   become: true
-    #   become_user: dev
+    #     name: "{{ item.key }}"
+    #     value: "{{ item.val }}"
+    #   loop:
+    #     - { key: user.name,  val: "Your Name" }
+    #     - { key: user.email, val: "you@example.com" }
 
     - name: Next steps
       ansible.builtin.debug:
         msg:
         - git config --global user.name "Your name"
         - git config --global user.email "Your email"
+        - gh auth login
