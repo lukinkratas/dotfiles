@@ -1,7 +1,7 @@
 setopt globdots
 
 export EDITOR=nvim
-export PATH="$PATH:$HOME/.antigravity/antigravity/bin:$HOME/.local/bin"
+export PATH="$PATH:$HOME/.local/bin:$HOME/.antigravity/antigravity/bin"
 export XDG_CONFIG_HOME="$HOME/.config"
 
 # add Homebrew to PATH if MacOS
@@ -104,7 +104,7 @@ alias ld='lazydocker'
 alias cc="claude"
 
 # used for prompting llms
-function llm {
+function tomd {
   local include_tree=false
   local args=()
 
@@ -231,7 +231,9 @@ alias tfls="terraform state list"
 alias tfrm="terraform destroy"
 
 # ----- ansible -----
-function ap() {
+alias ap="ansible-playbook --verbose"
+
+function app() {
   [[ $# -ne 1 ]] && echo "Usage: $0 <hostname>" >&2 && return 1
   local hostname="$1"
   local playbook="$HOME/dotfiles/ansible_playbooks/${hostname}.yml"
