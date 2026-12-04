@@ -41,6 +41,11 @@ final_space = true
   newline = true
 
   [[blocks.segments]]
+    type = "session"
+    foreground = "magenta"
+    template = "{{ if .SSHSession }} {{ .UserName }}@{{ .HostName }}{{ end }}"
+
+  [[blocks.segments]]
     type = "time"
     foreground = "blue"
 
@@ -51,11 +56,6 @@ final_space = true
 
     [blocks.segments.options]
       style = "full"
-
-  [[blocks.segments]]
-    type = "session"
-    foreground = "magenta"
-    template = "{{ if .SSHSession }} {{ .UserName }}@{{ .HostName }}{{ end }}"
 
   [[blocks.segments]]
     type = "git"
