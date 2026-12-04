@@ -11,4 +11,5 @@ rows = [
 ]
 
 [keys]
+prefix = "ctrl+z"
 switch_workspace = "prefix+shift+1..9"
