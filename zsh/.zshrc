@@ -119,13 +119,13 @@ function tomd {
   {
     # add tree (optional)
     if $include_tree; then
-      echo "### Project Structure" >> prompt.txt
-      tree -I __pycache__ >> prompt.txt
+      echo "### Project Structure"
+      tree -I __pycache__ -I node_modules -I .get -I .venv
     fi
 
     # add chosen filename and its content
     find "${args[@]}" \
-      -type d \( -name __pycache__ -o -name .git -o -name node_modules \) -prune -o \
+      \( -name __pycache__ -o -name .git -o -name node_modules -o -name .venv -o\) -prune -o \
       -type f -exec sh -c '
         for f; do
           # omit binaries
@@ -295,6 +295,8 @@ Host $name
   PreferredAuthentications publickey
   IdentityFile ~/.ssh/id_ed25519_hetzner
   IdentitiesOnly yes
+  ForwardX11 yes
+  ForwardX11Trusted yes
 EOF
 
   # removes the old host key for that IP and port from ~/.ssh/known_hosts.
