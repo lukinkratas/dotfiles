@@ -364,6 +364,7 @@ local plugins = {
         javascriptreact = { 'prettier' },
         typescript = { 'prettier' },
         typescriptreact = { 'prettier' },
+        svelte = { 'prettier' },
         yaml = { 'yamlfmt' },
         html = { 'prettier' },
         json = { 'prettier' },
