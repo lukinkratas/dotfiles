@@ -117,11 +117,37 @@
             - ponytail@ponytail
           when: item not in cc_plugins.stdout
 
-    - name: Install Codex
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://chatgpt.com/codex/install.sh | sh
-        executable: /bin/bash
-        creates: ~/.local/bin/codex
+    - name: codex
+      block:
+        - name: Install Codex
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://chatgpt.com/codex/install.sh | sh
+            executable: /bin/bash
+            creates: ~/.local/bin/codex
+
+        - name: List codex marketplaces
+          ansible.builtin.command: codex plugin marketplace list
+          register: codex_marketplaces
+          changed_when: false
+
+        - name: Add codex marketplaces
+          ansible.builtin.command: "codex plugin marketplace add {{ item }}"
+          loop:
+            - mattpocock/skills
+            - DietrichGebert/ponytail
+          when: item not in codex_marketplaces.stdout
+
+        - name: List codex plugins
+          ansible.builtin.command: codex plugin list
+          register: codex_plugins
+          changed_when: false
+
+        - name: Install codex plugins
+          ansible.builtin.command: "codex plugin install {{ item }}"
+          loop:
+            - mattpocock-skills@mattpocock
+            - ponytail@ponytail
+          when: item not in codex_plugins.stdout
 
     - name: antigravity
       block:
