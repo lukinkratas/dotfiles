@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "nvidia",
   "defaultModel": "moonshotai/kimi-k3.1-pro",
