@@ -125,7 +125,7 @@ function tomd {
 
     # add chosen filename and its content
     find "${args[@]}" \
-      \( -name __pycache__ -o -name .git -o -name node_modules -o -name .venv -o\) -prune -o \
+      -type d \( -name __pycache__ -o -name .git -o -name node_modules -o -name .venv \) -prune -o \
       -type f -exec sh -c '
         for f; do
           # omit binaries
