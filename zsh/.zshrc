@@ -101,7 +101,7 @@ alias nvf='nvim $(fzf -m --preview="bat --color=always {}")'
 alias chrome="open -a 'Google Chrome'"
 alias lg='lazygit'
 alias ld='lazydocker'
-alias cc="claude"
+alias cc="sbx run claude"
 
 # used for prompting llms
 function tomd {

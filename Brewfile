@@ -3,6 +3,7 @@ tap "jandedobbeleer/oh-my-posh"
 tap "databricks/tap"
 tap "hashicorp/tap"
 tap "oven-sh/bun"
+tap "docker/tap"
 
 # Formulae
 brew "jandedobbeleer/oh-my-posh/oh-my-posh"
@@ -25,6 +26,7 @@ brew "go"
 brew "hcloud"
 
 # Casks
+cask "docker/tap/sbx"
 cask "obsidian"
 cask "slack"
 cask "ghostty"
