@@ -84,56 +84,17 @@
         state: present
         update_cache: true
 
-    - name: Install uv
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | sh
-        executable: /bin/bash
-        creates: ~/.local/bin/uv
-      environment:
-        UV_NO_MODIFY_PATH: "1"
-
     - name: Install oh-my-posh
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://ohmyposh.dev/install.sh | bash -s
         executable: /bin/bash
         creates: ~/.local/bin/oh-my-posh
 
-    - name: hunk
-      block:
-        - name: Install hunk
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://hunk.dev/install.sh | sh
-            executable: /bin/bash
-            creates: ~/.hunk/bin/hunk
-          environment:
-            HUNK_NO_MODIFY_PATH: "1"
-
-        - name: Use hunk as git pager
-          community.general.git_config:
-            name: core.pager
-            value: hunk pager
-            scope: global
-
-    - name: herdr
-      block:
-        - name: Install herdr
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
-            executable: /bin/bash
-            creates: ~/.local/bin/herdr
-
-        - name: List herdr plugins
-          ansible.builtin.command: herdr plugin list
-          register: herdr_plugins
-          changed_when: false
-
-        - name: Install herdr plugins
-          ansible.builtin.command:
-            cmd: "herdr plugin install {{ item }} --yes"
-          loop: 
-            - kryptamine/herdr-auto-title
-            - voice0726/herdr-jump-number
-          when: item not in herdr_plugins.stdout
+    - name: Clone dotfiles (after install, bcs of Stow)
+      ansible.builtin.git:
+        repo: git@github.com:lukinkratas/dotfiles.git
+        dest: ~/dotfiles
+        update: true
 
     # - name: Add user to docker group
     #   become: true
@@ -166,98 +127,11 @@
         name: "{{ ansible_facts['user_id'] }}"
         shell: /usr/bin/zsh
 
-    - name: Clone dotfiles
-      ansible.builtin.git:
-        repo: https://github.com/lukinkratas/dotfiles.git
-        dest: ~/dotfiles
-        update: true
-
-    - name: Stow packages
-      ansible.builtin.command:
-        cmd: >
-          stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
-          oh-my-posh zsh nvim lazygit claude herdr
-        chdir: ~/dotfiles
-      register: stow_result
-      changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
-
-    - name: claude
-      block:
-        - name: Install Claude Code
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
-            executable: /bin/bash
-            creates: ~/.local/bin/claude
-
-        - name: List CC marketplaces
-          ansible.builtin.command: claude plugin marketplace list
-          register: cc_marketplaces
-          changed_when: false
-
-        - name: Add CC marketplaces
-          ansible.builtin.command: "claude plugin marketplace add {{ item }}"
-          loop:
-            - alibaba/open-code-review
-            - DietrichGebert/ponytail
-          when: item not in cc_marketplaces.stdout
-
-        - name: List CC plugins
-          ansible.builtin.command: claude plugin list
-          register: cc_plugins
-          changed_when: false
-
-        - name: Install CC plugins
-          ansible.builtin.command: "claude plugin install {{ item }}"
-          loop:
-            - mattpocock-skills@claude-plugins-official
-            - open-code-review@open-code-review
-            - ponytail@ponytail
-          when: item not in cc_plugins.stdout
-
-    - name: codex
-      block:
-        - name: Install Codex
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://chatgpt.com/codex/install.sh | sh
-            executable: /bin/bash
-            creates: ~/.local/bin/codex
-
-        - name: List codex marketplaces
-          ansible.builtin.command: codex plugin marketplace list
-          register: codex_marketplaces
-          changed_when: false
-
-        - name: Add codex marketplaces
-          ansible.builtin.command: "codex plugin marketplace add {{ item }}"
-          loop:
-            - mattpocock/skills
-            - alibaba/open-code-review
-            - DietrichGebert/ponytail
-          when: item not in codex_marketplaces.stdout
-
-        # - name: List codex plugins
-        #   ansible.builtin.command: codex plugin list
-        #   register: codex_plugins
-        #   changed_when: false
-        #
-        # - name: Install codex plugins
-        #   ansible.builtin.command: "codex plugin install {{ item }}"
-        #   loop:
-        #     - mattpocock-skills@mattpocock
-        #     - ponytail@ponytail
-        #   when: item not in codex_plugins.stdout
-
     - name: Install Omnigent
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --extra databricks
         executable: /bin/bash
         creates: ~/.local/bin/omnigent
-
-    - name: Create project folder in HOME
-      ansible.builtin.file:
-        path: ~/projects
-        state: directory
-        mode: "0755"
 
     - name: Generate SSH keys
       community.crypto.openssh_keypair:
@@ -272,6 +146,10 @@
       ansible.builtin.debug:
         msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
       when: devbox_key.changed
+
+    - name: Common baseline
+      ansible.builtin.import_role:
+        name: common
 
     # - name: Git config
     #   community.general.git_config:

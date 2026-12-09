@@ -231,14 +231,10 @@ alias tfls="terraform state list"
 alias tfrm="terraform destroy"
 
 # ----- ansible -----
-alias ap="ansible-playbook --verbose"
-
-function app() {
-  [[ $# -ne 1 ]] && echo "Usage: $0 <hostname>" >&2 && return 1
-  local hostname="$1"
-  local playbook="$HOME/dotfiles/ansible_playbooks/${hostname}.yml"
-
-  ansible-playbook --verbose "$playbook" -i "$hostname,"
+function ap() {
+  [[ $# -ne 1 ]] && echo "Usage: $0 <playbook>" >&2 && return 1
+  local playbook_name="$1"
+  ansible-playbook --verbose "$HOME/dotfiles/ansible_playbooks/${playbook_name}.yml"
 }
 
 # ----- docker -----
