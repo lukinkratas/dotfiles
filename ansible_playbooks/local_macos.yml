@@ -94,16 +94,17 @@
             executable: /bin/bash
             creates: ~/.local/bin/claude
 
-        # - name: List CC marketplaces
-        #   ansible.builtin.command: claude plugin marketplace list
-        #   register: cc_marketplaces
-        #   changed_when: false
-        #
-        # - name: Add CC marketplaces
-        #   ansible.builtin.command: "claude plugin marketplace add {{ item }}"
-        #   loop:
-        #     - DietrichGebert/ponytail
-        #   when: item not in cc_marketplaces.stdout
+        - name: List CC marketplaces
+          ansible.builtin.command: claude plugin marketplace list
+          register: cc_marketplaces
+          changed_when: false
+
+        - name: Add CC marketplaces
+          ansible.builtin.command: "claude plugin marketplace add {{ item }}"
+          loop:
+            - alibaba/open-code-review
+            - DietrichGebert/ponytail
+          when: item not in cc_marketplaces.stdout
 
         - name: List CC plugins
           ansible.builtin.command: claude plugin list
@@ -114,6 +115,7 @@
           ansible.builtin.command: "claude plugin install {{ item }}"
           loop:
             - mattpocock-skills@claude-plugins-official
+            - open-code-review@open-code-review
             - ponytail@ponytail
           when: item not in cc_plugins.stdout
 
@@ -134,20 +136,21 @@
           ansible.builtin.command: "codex plugin marketplace add {{ item }}"
           loop:
             - mattpocock/skills
+            - alibaba/open-code-review
             - DietrichGebert/ponytail
           when: item not in codex_marketplaces.stdout
 
-        - name: List codex plugins
-          ansible.builtin.command: codex plugin list
-          register: codex_plugins
-          changed_when: false
-
-        - name: Install codex plugins
-          ansible.builtin.command: "codex plugin install {{ item }}"
-          loop:
-            - mattpocock-skills@mattpocock
-            - ponytail@ponytail
-          when: item not in codex_plugins.stdout
+        # - name: List codex plugins
+        #   ansible.builtin.command: codex plugin list
+        #   register: codex_plugins
+        #   changed_when: false
+        #
+        # - name: Install codex plugins
+        #   ansible.builtin.command: "codex plugin install {{ item }}"
+        #   loop:
+        #     - mattpocock-skills@mattpocock
+        #     - ponytail@ponytail
+        #   when: item not in codex_plugins.stdout
 
     - name: antigravity
       block:
@@ -166,6 +169,7 @@
           ansible.builtin.command: "agy plugin install {{ item }}"
           loop:
             - https://github.com/mattpocock/skills.git
+            - https://github.com/alibaba/open-code-review
           when: item not in agy_plugins.stdout
 
     - name: pi
@@ -187,5 +191,6 @@
             - npm:pi-web-access
             - npm:pi-model-sync
             - npm:@dietrichgebert/ponytail
+            - npm:pi-open-code-review
           when: item not in pi_list.stdout
 

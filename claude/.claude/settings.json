@@ -50,31 +50,20 @@
   },
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true,
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    "open-code-review@open-code-review": true
   },
   "extraKnownMarketplaces": {
-    "databricks-agent-skills": {
-      "source": {
-        "source": "github",
-        "repo": "databricks/databricks-agent-skills"
-      }
-    },
     "ponytail": {
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
       }
     },
-    "googlechrome": {
+    "open-code-review": {
       "source": {
         "source": "github",
-        "repo": "GoogleChrome/modern-web-guidance"
-      }
-    },
-    "cloudflare": {
-      "source": {
-        "source": "github",
-        "repo": "cloudflare/skills"
+        "repo": "alibaba/open-code-review"
       }
     }
   },

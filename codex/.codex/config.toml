@@ -21,3 +21,7 @@ source = "https://github.com/mattpocock/skills.git"
 [marketplaces.ponytail]
 source_type = "git"
 source = "https://github.com/DietrichGebert/ponytail.git"
+
+[marketplaces.open-code-review]
+source_type = "git"
+source = "https://github.com/alibaba/open-code-review.git"
