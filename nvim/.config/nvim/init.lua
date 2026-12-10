@@ -437,6 +437,7 @@ local plugins = {
         'toml',
         'regex',
         'hcl', -- terraform
+        'svelte',
       },
       auto_install = true,
       highlight = {
@@ -634,6 +635,7 @@ local plugins = {
             },
           },
         },
+        svelte = {}, -- NEW: .svelte files
       }
 
       -- Ensure the servers and tools above are installed
@@ -652,6 +654,7 @@ local plugins = {
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua', -- Used to format Lua code
+        'prettier',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
