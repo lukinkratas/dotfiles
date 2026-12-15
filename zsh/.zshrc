@@ -208,6 +208,8 @@ function git_worktree_add {
 #
 # ----- gh cli -----
 alias ghal="gh auth login"
+alias ghrc="gh repo create"
+alias ghpc="gh pr create"
 
 # ----- pre-commit -----
 alias pc="pre-commit"
