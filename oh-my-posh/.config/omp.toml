@@ -43,7 +43,7 @@ final_space = true
   [[blocks.segments]]
     type = "session"
     foreground = "magenta"
-    template = "{{ if .SSHSession }} {{ .UserName }}@{{ .HostName }}{{ end }}"
+    template = "{{ .UserName }}@{{ .HostName }}"
 
   [[blocks.segments]]
     type = "time"
