@@ -1,0 +1,144 @@
+- name: Gather facts
+  hosts: cod-devbox
+  gather_facts: true
+  tasks: []
+
+- name: Hetzner devbox setup
+  hosts: cod-devbox
+  gather_facts: false
+
+  environment:
+    PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+
+  tasks:
+    - name: Add HashiCorp apt repo
+      become: true
+      ansible.builtin.deb822_repository:
+        name: hashicorp
+        types: deb
+        uris: https://apt.releases.hashicorp.com
+        suites: "{{ ansible_facts['distribution_release'] }}"
+        components: main
+        architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
+        signed_by: https://apt.releases.hashicorp.com/gpg
+        state: present
+
+    - name: Add Google Cloud apt repo
+      become: true
+      ansible.builtin.deb822_repository:
+        name: google-cloud-sdk
+        types: deb
+        uris: https://packages.cloud.google.com/apt
+        suites: cloud-sdk
+        components: main
+        signed_by: https://packages.cloud.google.com/apt/doc/apt-key.gpg
+        state: present
+
+    - name: Install apt packages
+      become: true
+      ansible.builtin.apt:
+        name:
+          - build-essential
+          - unzip
+          - ca-certificates
+          - git
+          - stow
+          - ripgrep
+          - fzf
+          - bat
+          - lazygit
+          - tree
+          - ffmpeg
+          - jq
+          - pre-commit
+          - gh
+          - neovim
+          - nodejs
+          - npm
+          - golang-go
+          - zsh
+          - terraform
+          - gnupg
+          - google-cloud-cli
+        state: present
+        update_cache: true
+
+    - name: Install oh-my-posh
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://ohmyposh.dev/install.sh | bash -s
+        executable: /bin/bash
+        creates: ~/.local/bin/oh-my-posh
+
+    - name: Install Rex
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+        executable: /bin/bash
+        creates: /usr/bin/rex
+
+    - name: databricks
+      block:
+        - name: Install Databricks CLI
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+            executable: /bin/bash
+            creates: /usr/local/bin/databricks
+          become: true
+
+        - name: Copy databricks rc
+          ansible.builtin.copy:
+            src: ~/.databrickscfg
+            dest: ~/.databrickscfg
+            owner: dev
+            group: dev
+            mode: "0600"
+
+    - name: Clone dotfiles
+      ansible.builtin.git:
+        repo: https://github.com/lukinkratas/dotfiles.git
+        dest: ~/dotfiles
+        update: true
+
+    - name: Common installs and stow (needs dotfiles)
+      ansible.builtin.import_role:
+        name: common
+
+    - name: Claude
+      ansible.builtin.import_role:
+        name: claude
+
+    - name: Install Omnigent (needs uv)
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --non-interactive
+        executable: /bin/bash
+        creates: ~/.local/bin/omnigent
+
+    - name: Set zsh as default shell
+      become: true
+      ansible.builtin.user:
+        name: "{{ ansible_facts['user_id'] }}"
+        shell: /usr/bin/zsh
+
+    - name: ssh
+      block:
+        - name: Generate SSH keys
+          community.crypto.openssh_keypair:
+            path: ~/.ssh/id_ed25519
+            type: ed25519
+            comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
+            owner: dev
+            group: dev
+          register: devbox_key
+
+        - name: Show public key (paste into GitHub → Settings → SSH keys)
+          ansible.builtin.debug:
+            msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
+          when: devbox_key.changed
+
+    - name: Next steps
+      ansible.builtin.debug:
+        msg:
+        - git config --global user.email "EMAIL"
+        - git config --global user.name "NAME"
+        - gh auth login
+        - gh ssh-key add --title cod-devbox KEY
+        - databricks auth login

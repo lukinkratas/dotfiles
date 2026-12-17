@@ -64,7 +64,7 @@ alias rmd="rm -Rfv"
 alias rma="rm -RIv *"
 alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
-alias sshfwd="ssh -L 8020:localhost:8020"
+alias ssh-fwd="ssh -L 8020:localhost:8020"
 
 function cs {
   [[ $# -ne 1 ]] && echo "Usage: $0 <directory>" >&2 && return 1
@@ -305,7 +305,7 @@ EOF
   until ssh -o ConnectTimeout=5 -o BatchMode=yes $name true &>/dev/null; do sleep 5; done
   ssh $name 'cloud-init status --wait' >/dev/null
 
-  echo "You can 'ssh $name' and 'ssh $name-fwd' now."
+  echo "You can 'ssh $name' now."
   [[ -f "$HOME/dotfiles/ansible_playbooks/$name.yml" ]] && echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
 }
 

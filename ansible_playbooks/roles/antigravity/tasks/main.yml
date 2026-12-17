@@ -1,0 +1,17 @@
+- name: Install Antigravity CLI
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://antigravity.google/cli/install.sh | bash
+    executable: /bin/bash
+    creates: ~/.local/bin/agy
+
+- name: List agy plugins
+  ansible.builtin.command: agy plugin list
+  register: agy_plugins
+  changed_when: false
+
+- name: Install agy plugins
+  ansible.builtin.command: "agy plugin install {{ item.repo }}"
+  loop:
+    - { repo: https://github.com/mattpocock/skills.git, name: mattpocock-skills }
+    - { repo: https://github.com/alibaba/open-code-review, name: open-code-review }
+  when: item.name not in agy_plugins.stdout

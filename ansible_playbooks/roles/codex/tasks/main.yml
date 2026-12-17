@@ -1,0 +1,30 @@
+- name: Install Codex
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+    executable: /bin/bash
+    creates: ~/.local/bin/codex
+
+- name: List codex marketplaces
+  ansible.builtin.command: codex plugin marketplace list
+  register: codex_marketplaces
+  changed_when: false
+
+- name: Add codex marketplaces
+  ansible.builtin.command: "codex plugin marketplace add {{ item.mp }}"
+  loop:
+    - { mp: mattpocock/skills, name: mattpocock}
+    - { mp: alibaba/open-code-review, name: open-code-review }
+    - { mp: DietrichGebert/ponytail, name: ponytail }
+  when: item.name not in codex_marketplaces.stdout
+
+# - name: List codex plugins
+#   ansible.builtin.command: codex plugin list
+#   register: codex_plugins
+#   changed_when: false
+#
+# - name: Install codex plugins
+#   ansible.builtin.command: "codex plugin install {{ item }}"
+#   loop:
+#     - mattpocock-skills@mattpocock
+#     - ponytail@ponytail
+#   when: item not in codex_plugins.stdout

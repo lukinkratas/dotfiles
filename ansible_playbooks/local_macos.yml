@@ -11,16 +11,37 @@
     ansible_python_interpreter: /opt/homebrew/bin/python3
 
   tasks:
-    - name: Clone dotfiles (before install, bcs of Brewfile)
+    - name: Clone dotfiles
       ansible.builtin.git:
         repo: git@github.com:lukinkratas/dotfiles.git
         dest: ~/dotfiles
         update: true
 
-    - name: Bundle from brewfile
+    - name: Bundle from brewfile (needs dotfiles)
       ansible.builtin.command: brew bundle --file={{ lookup('env', 'HOME') }}/dotfiles/Brewfile
       register: brew_bundle
       changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
+
+    - name: herdr
+      block:
+        - name: Install herdr
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
+            executable: /bin/bash
+            creates: ~/.local/bin/herdr
+
+        - name: List herdr plugins
+          ansible.builtin.command: herdr plugin list
+          register: herdr_plugins
+          changed_when: false
+
+        - name: Install herdr plugins
+          ansible.builtin.command:
+            cmd: "herdr plugin install {{ item }} --yes"
+          loop: 
+            - kryptamine/herdr-auto-title
+            - voice0726/herdr-jump-number
+          when: item not in herdr_plugins.stdout
 
     - name: Install AWS CLI v2
       ansible.builtin.shell:
@@ -37,57 +58,28 @@
         - cf                                # cloudflare cli
         - "@alibaba-group/open-code-review" # ocr
 
+    - name: Common installs and stow (needs dotfiles)
+      ansible.builtin.import_role:
+        name: common
+
+    - name: Codex
+      ansible.builtin.import_role:
+        name: codex
+
+    - name: Antigravity
+      ansible.builtin.import_role:
+        name: antigravity
+
+    - name: Pi
+      ansible.builtin.import_role:
+        name: pi
+
     - name: Stow packages (extra)
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
-          ghostty ansible
+          ghostty ansible herdr
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
 
-    - name: antigravity
-      block:
-        - name: Install Antigravity CLI
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://antigravity.google/cli/install.sh | bash
-            executable: /bin/bash
-            creates: ~/.local/bin/agy
-
-        - name: List agy plugins
-          ansible.builtin.command: agy plugin list
-          register: agy_plugins
-          changed_when: false
-
-        - name: Install agy plugins
-          ansible.builtin.command: "agy plugin install {{ item.repo }}"
-          loop:
-            - { repo: https://github.com/mattpocock/skills.git, name: mattpocock-skills }
-            - { repo: https://github.com/alibaba/open-code-review, name: open-code-review }
-          when: item.name not in agy_plugins.stdout
-
-    - name: pi
-      block:
-    #     - name: Install pi
-    #       ansible.builtin.shell:
-    #         cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
-    #         executable: /bin/bash
-    #         creates: ~/.local/bin/pi
-
-        - name: List pi extensions
-          ansible.builtin.command: pi list
-          register: pi_list
-          changed_when: false
-
-        - name: Install pi extensions
-          ansible.builtin.command: "pi install {{ item }}"
-          loop:
-            - npm:pi-web-access
-            - npm:pi-model-sync
-            - npm:@dietrichgebert/ponytail
-            - npm:pi-open-code-review
-          when: item not in pi_list.stdout
-
-    - name: Common baseline
-      ansible.builtin.import_role:
-        name: common

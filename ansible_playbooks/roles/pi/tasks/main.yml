@@ -1,0 +1,19 @@
+# - name: Install pi
+#   ansible.builtin.shell:
+#     cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
+#     executable: /bin/bash
+#     creates: ~/.local/bin/pi
+
+- name: List pi extensions
+  ansible.builtin.command: pi list
+  register: pi_list
+  changed_when: false
+
+- name: Install pi extensions
+  ansible.builtin.command: "pi install {{ item }}"
+  loop:
+    - npm:pi-web-access
+    - npm:pi-model-sync
+    - npm:@dietrichgebert/ponytail
+    - npm:pi-open-code-review
+  when: item not in pi_list.stdout

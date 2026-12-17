@@ -10,9 +10,6 @@
   environment:
     PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
 
-  vars:
-    ansible_python_interpreter: /usr/bin/python3
-
   tasks:
     - name: Add HashiCorp apt repo
       become: true
@@ -36,18 +33,6 @@
         components: main
         signed_by: https://packages.cloud.google.com/apt/doc/apt-key.gpg
         state: present
-
-    # - name: Add Docker apt repo
-    #   become: true
-    #   ansible.builtin.deb822_repository:
-    #     name: docker
-    #     types: deb
-    #     uris: https://download.docker.com/linux/ubuntu
-    #     suites: "{{ ansible_facts['distribution_release'] }}"
-    #     components: stable
-    #     architectures: "{{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}"
-    #     signed_by: https://download.docker.com/linux/ubuntu/gpg
-    #     state: present
 
     - name: Install apt packages
       become: true
@@ -75,12 +60,6 @@
           - terraform
           - gnupg
           - google-cloud-cli
-          # - docker-ce
-          # - docker-ce-cli
-          # - containerd.io
-          # - docker-buildx-plugin
-          # - docker-compose-plugin
-          # ollama
         state: present
         update_cache: true
 
@@ -90,48 +69,25 @@
         executable: /bin/bash
         creates: ~/.local/bin/oh-my-posh
 
-    - name: Clone dotfiles (after install, bcs of Stow)
-      ansible.builtin.git:
-        repo: git@github.com:lukinkratas/dotfiles.git
-        dest: ~/dotfiles
-        update: true
-
-    # - name: Add user to docker group
-    #   become: true
-    #   ansible.builtin.user:
-    #     name: "{{ ansible_facts['user_id'] }}"
-    #     groups: docker
-    #     append: true
-
-    # - name: Reset SSH connection to apply group membership
-    #   ansible.builtin.meta: reset_connection
-
-    - name: Install Databricks CLI
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
-        executable: /bin/bash
-        creates: /usr/local/bin/databricks
-      become: true
-
     - name: Install Rex
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
         executable: /bin/bash
         creates: /usr/bin/rex
 
-    - name: Copy databricks rc
-      ansible.builtin.copy:
-        src: ~/.databrickscfg
-        dest: ~/.databrickscfg
-        owner: dev
-        group: dev
-        mode: "0600"
+    - name: Clone dotfiles
+      ansible.builtin.git:
+        repo: https://github.com/lukinkratas/dotfiles.git
+        dest: ~/dotfiles
+        update: true
 
-    - name: Install Omnigent
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --extra databricks
-        executable: /bin/bash
-        creates: ~/.local/bin/omnigent
+    - name: Common installs and stow (needs dotfiles)
+      ansible.builtin.import_role:
+        name: common
+
+    - name: Codex
+      ansible.builtin.import_role:
+        name: codex
 
     - name: Set zsh as default shell
       become: true
@@ -139,42 +95,33 @@
         name: "{{ ansible_facts['user_id'] }}"
         shell: /usr/bin/zsh
 
-    - name: Generate SSH keys
-      community.crypto.openssh_keypair:
-        path: ~/.ssh/id_ed25519
-        type: ed25519
-        comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
-        owner: dev
-        group: dev
-      register: devbox_key
+    - name: ssh
+      block:
+        - name: Generate SSH keys
+          community.crypto.openssh_keypair:
+            path: ~/.ssh/id_ed25519
+            type: ed25519
+            comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
+            owner: dev
+            group: dev
+          register: devbox_key
 
-    - name: Show public key (paste into GitHub → Settings → SSH keys)
-      ansible.builtin.debug:
-        msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
-      when: devbox_key.changed
+        - name: Show public key (paste into GitHub → Settings → SSH keys)
+          ansible.builtin.debug:
+            msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
+          when: devbox_key.changed
 
-    - name: Common baseline
-      ansible.builtin.import_role:
-        name: common
-
-    # - name: Git config
-    #   community.general.git_config:
-    #     scope: global
-    #     name: "{{ item.key }}"
-    #     value: "{{ item.val }}"
-    #   loop:
-    #     - { key: user.name,  val: "Your Name" }
-    #     - { key: user.email, val: "you@example.com" }
+    - name: Git config
+      community.general.git_config:
+        scope: global
+        name: "{{ item.key }}"
+        value: "{{ item.val }}"
+      loop:
+        - { key: user.name,  val: "lukinkratas" }
+        - { key: user.email, val: "lukin.kratas@seznam.cz" }
 
     - name: Next steps
       ansible.builtin.debug:
         msg:
-        - git config --global user.name "Your name"
-        - git config --global user.email "Your email"
         - gh auth login
-        - databricks auth login
-        - claude
-        - omni setup
-        - omni login
-        - omni host --server
-        - omnigent claude
+        - gh ssh-key add --title devbox KEY

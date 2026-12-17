@@ -1,0 +1,30 @@
+- name: Install Claude Code
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://claude.ai/install.sh | bash
+    executable: /bin/bash
+    creates: ~/.local/bin/claude
+
+- name: List CC marketplaces
+  ansible.builtin.command: claude plugin marketplace list
+  register: cc_marketplaces
+  changed_when: false
+
+- name: Add CC marketplaces
+  ansible.builtin.command: "claude plugin marketplace add {{ item }}"
+  loop:
+    - alibaba/open-code-review
+    - DietrichGebert/ponytail
+  when: item not in cc_marketplaces.stdout
+
+- name: List CC plugins
+  ansible.builtin.command: claude plugin list
+  register: cc_plugins
+  changed_when: false
+
+- name: Install CC plugins
+  ansible.builtin.command: "claude plugin install {{ item }}"
+  loop:
+    - mattpocock-skills@claude-plugins-official
+    - open-code-review@open-code-review
+    - ponytail@ponytail
+  when: item not in cc_plugins.stdout
