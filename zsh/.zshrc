@@ -276,6 +276,7 @@ function hcsc() {
   ip=$(hcloud server create \
     --name "$name" --type cx23 --image ubuntu-26.04 --location fsn1 \
     --ssh-key macos \
+    --ssh-key ios \
     --user-data-from-file "$HOME/dotfiles/hcloud/cloud-init.yaml" \
     -o json | jq -r '.server.public_net.ipv4.ip') || return 1
 
@@ -307,6 +308,7 @@ EOF
 
   echo "You can 'ssh $name' now."
   [[ -f "$HOME/dotfiles/ansible_playbooks/$name.yml" ]] && echo "ansible-playbook -v $HOME/dotfiles/ansible/$name.yml -i '$name,'"
+  echo "rex hosts add $name ssh://dev@$name"
 }
 
 function hcsrm() {
