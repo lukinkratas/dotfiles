@@ -47,6 +47,7 @@ alias ghstrc="$EDITOR ${XDG_CONFIG_HOME:-$HOME/.config}/ghostty/config"
 alias omprc="$EDITOR $HOME/.config/omp.toml"
 alias trc="$EDITOR $HOME/.tmux.conf"
 alias ccrc="$EDITOR $HOME/.claude/settings.json"
+alias codexrc="$EDITOR $HOME/.codex/config.toml"
 alias pirc="$EDITOR $HOME/.pi/agent/settings.json"
 alias sshrc="$EDITOR $HOME/.ssh/config"
 alias grc="$EDITOR $HOME/.gitconfig"
@@ -259,8 +260,8 @@ alias asls="aws s3 ls"
 # ----- gcloud -----
 alias gcal="gcloud auth login"
 alias gcaadl="gcloud auth application-default login" # for terraform or SDK
-alias gcprojls="gcloud projects list"
 alias gcsls="gcloud storage ls"
+alias gcprojls="gcloud projects list"
 alias gcsetproj="gcloud config set project"
 
 # ----- hcloud -----
@@ -292,7 +293,7 @@ Host $name
   User dev
   StrictHostKeyChecking accept-new
   PreferredAuthentications publickey
-  IdentityFile ~/.ssh/id_ed25519_hetzner
+  IdentityFile ~/.ssh/id_ed25519
   IdentitiesOnly yes
   ForwardX11 yes
   ForwardX11Trusted yes
