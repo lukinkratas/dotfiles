@@ -25,7 +25,7 @@
       "Edit(~/.databrickscfg)"
     ]
   },
-  "disableClaudeAiConnectors": true,
+  "disableClaudeAiConnectors": false,
   "hooks": {
     "SessionStart": [
       {
