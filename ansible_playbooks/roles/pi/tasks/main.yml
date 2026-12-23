@@ -16,4 +16,5 @@
     - npm:pi-model-sync
     - npm:pi-open-code-review
     - npm:@dietrichgebert/ponytail
+    - git:github.com/microsoft/TokenEconomizer
   when: item not in pi_list.stdout
