@@ -1,0 +1,11 @@
+- name: Generate SSH keys
+  community.crypto.openssh_keypair:
+    path: ~/.ssh/id_ed25519
+    type: ed25519
+    comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
+  register: devbox_key
+
+- name: Show public key (paste into GitHub → Settings → SSH keys)
+  ansible.builtin.debug:
+    msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
+  when: devbox_key.changed

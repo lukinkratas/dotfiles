@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.8.0",
+  "lastChangelogVersion": "1.11.0",
   "theme": "dark",
   "defaultProvider": "nvidia",
   "defaultModel": "moonshotai/kimi-k3.1-pro",
@@ -12,6 +12,6 @@
     "git:github.com/microsoft/TokenEconomizer"
   ],
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0"
+    "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
   }
 }

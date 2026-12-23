@@ -58,28 +58,39 @@
         - cf                                # cloudflare cli
         - "@alibaba-group/open-code-review" # ocr
 
-    - name: Common installs and stow (needs dotfiles)
+    - name: Install uv
       ansible.builtin.import_role:
-        name: common
+        name: uv
 
-    - name: Codex
+    - name: Install hunk
+      ansible.builtin.import_role:
+        name: hunk
+
+    - name: Install Codex CLI
       ansible.builtin.import_role:
         name: codex
 
-    - name: Antigravity
+    - name: Install Antigravity CLI
       ansible.builtin.import_role:
         name: antigravity
 
-    - name: Pi
+    - name: Install Pi
       ansible.builtin.import_role:
         name: pi
 
-    - name: Stow packages (extra)
+    - name: Stow packages
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
-          ghostty ansible herdr codex pi
+          oh-my-posh zsh nvim lazygit ghostty ansible herdr codex gemini pi
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
 
+    - name: Create folders
+      ansible.builtin.import_role:
+        name: folders
+
+    - name: SSH
+      ansible.builtin.import_role:
+        name: ssh

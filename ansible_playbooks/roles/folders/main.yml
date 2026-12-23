@@ -1,0 +1,5 @@
+- name: Create projects folder in HOME
+  ansible.builtin.file:
+    path: ~/projects
+    state: directory
+    mode: "0755"

@@ -1,0 +1,11 @@
+- name: Install hunk
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://hunk.dev/install.sh | sh
+    executable: /bin/bash
+    creates: ~/.hunk/bin/hunk
+
+- name: Use hunk as git pager
+  community.general.git_config:
+    name: core.pager
+    value: hunk pager
+    scope: global

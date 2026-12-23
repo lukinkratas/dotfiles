@@ -1,0 +1,8 @@
+- name: Install uv
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -LsSf https://astral.sh/uv/install.sh | sh
+    executable: /bin/bash
+    creates: ~/.local/bin/uv
+  environment:
+    UV_NO_MODIFY_PATH: "1"
+

@@ -110,25 +110,29 @@
         dest: ~/dotfiles
         update: true
 
-    - name: Common installs and stow (needs dotfiles)
-      ansible.builtin.import_role:
-        name: common
-
     - name: Install Omnigent (needs uv)
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://omnigent.ai/install.sh | sh -s -- --non-interactive
         executable: /bin/bash
         creates: ~/.local/bin/omnigent
 
-    - name: Claude
+    - name: Install uv
+      ansible.builtin.import_role:
+        name: uv
+
+    - name: Install hunk
+      ansible.builtin.import_role:
+        name: hunk
+
+    - name: Install Claude
       ansible.builtin.import_role:
         name: claude
 
-    - name: Stow packages (extra)
+    - name: Stow packages
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
-          claude
+          oh-my-posh zsh nvim lazygit claude
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
@@ -139,21 +143,13 @@
         name: "{{ ansible_facts['user_id'] }}"
         shell: /usr/bin/zsh
 
-    - name: ssh
-      block:
-        - name: Generate SSH keys
-          community.crypto.openssh_keypair:
-            path: ~/.ssh/id_ed25519
-            type: ed25519
-            comment: "{{ ansible_facts['user_id'] }}@{{ inventory_hostname }}"
-            owner: dev
-            group: dev
-          register: devbox_key
+    - name: Create folders
+      ansible.builtin.import_role:
+        name: folders
 
-        - name: Show public key (paste into GitHub → Settings → SSH keys)
-          ansible.builtin.debug:
-            msg: "{{ devbox_key.public_key }} {{ devbox_key.comment }}"
-          when: devbox_key.changed
+    - name: SSH
+      ansible.builtin.import_role:
+        name: ssh
 
     - name: Next steps
       ansible.builtin.debug:

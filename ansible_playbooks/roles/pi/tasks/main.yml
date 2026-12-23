@@ -1,15 +1,15 @@
-# - name: Install pi
-#   ansible.builtin.shell:
-#     cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
-#     executable: /bin/bash
-#     creates: ~/.local/bin/pi
+- name: Install Pi
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://pi.dev/install.sh | sh
+    executable: /bin/bash
+    creates: ~/.local/bin/pi
 
-- name: List pi extensions
+- name: List Pi extensions
   ansible.builtin.command: pi list
   register: pi_list
   changed_when: false
 
-- name: Install pi extensions
+- name: Install Pi extensions
   ansible.builtin.command: "pi install {{ item }}"
   loop:
     - npm:pi-web-access
