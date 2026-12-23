@@ -14,6 +14,7 @@
 #   loop:
 #     - { mp: mattpocock/skills, name: mattpocock}
 #     - { mp: alibaba/open-code-review, name: open-code-review }
+#     - { mp: DietrichGebert/ponytail name: ponytail }
 #   when: item.name not in codex_marketplaces.stdout
 
 # - name: List codex plugins
@@ -25,4 +26,5 @@
 #   ansible.builtin.command: "codex plugin install {{ item }}"
 #   loop:
 #     - mattpocock-skills@mattpocock
+#     - ponytail@ponytail
 #   when: item not in codex_plugins.stdout

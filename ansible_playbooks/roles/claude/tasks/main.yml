@@ -13,6 +13,7 @@
   ansible.builtin.command: "claude plugin marketplace add {{ item }}"
   loop:
     - alibaba/open-code-review
+    - DietrichGebert/ponytail
   when: item not in cc_marketplaces.stdout
 
 - name: List CC plugins
@@ -25,4 +26,5 @@
   loop:
     - mattpocock-skills@claude-plugins-official
     - open-code-review@open-code-review
+    - ponytail@ponytail
   when: item not in cc_plugins.stdout

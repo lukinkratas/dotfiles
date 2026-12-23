@@ -15,4 +15,5 @@
     - npm:pi-web-access
     - npm:pi-model-sync
     - npm:pi-open-code-review
+    - npm:@dietrichgebert/ponytail
   when: item not in pi_list.stdout
