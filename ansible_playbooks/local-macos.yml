@@ -1,0 +1,96 @@
+- name: Local MacOS Setup
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  environment:
+    PATH: "/opt/homebrew/bin:{{ lookup('env', 'PATH') }}"
+
+
+  vars:
+    ansible_python_interpreter: /opt/homebrew/bin/python3
+
+  tasks:
+    - name: Clone dotfiles
+      ansible.builtin.git:
+        repo: git@github.com:lukinkratas/dotfiles.git
+        dest: ~/dotfiles
+        update: true
+
+    - name: Bundle from brewfile (needs dotfiles)
+      ansible.builtin.command: brew bundle --file={{ lookup('env', 'HOME') }}/dotfiles/Brewfile
+      register: brew_bundle
+      changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
+
+    - name: herdr
+      block:
+        - name: Install herdr
+          ansible.builtin.shell:
+            cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
+            executable: /bin/bash
+            creates: ~/.local/bin/herdr
+
+        - name: List herdr plugins
+          ansible.builtin.command: herdr plugin list
+          register: herdr_plugins
+          changed_when: false
+
+        - name: Install herdr plugins
+          ansible.builtin.command:
+            cmd: "herdr plugin install {{ item }} --yes"
+          loop: 
+            - kryptamine/herdr-auto-title
+            - voice0726/herdr-jump-number
+          when: item not in herdr_plugins.stdout
+
+    - name: Install AWS CLI v2
+      ansible.builtin.shell:
+        cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+        executable: /bin/bash
+        creates: ~/.local/bin/aws
+
+    - name: Install NPM packages
+      community.general.npm:
+        name: "{{ item }}"
+        global: true
+        state: latest
+      loop:
+        - cf                                # cloudflare cli
+        - "@alibaba-group/open-code-review" # ocr
+
+    - name: Install uv
+      ansible.builtin.import_role:
+        name: uv
+
+    - name: Install hunk
+      ansible.builtin.import_role:
+        name: hunk
+
+    - name: Install Codex CLI
+      ansible.builtin.import_role:
+        name: codex
+
+    - name: Install Antigravity CLI
+      ansible.builtin.import_role:
+        name: antigravity
+
+    - name: Install Pi
+      ansible.builtin.import_role:
+        name: pi
+
+    - name: Stow packages
+      ansible.builtin.command:
+        cmd: >
+          stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
+          oh-my-posh zsh nvim lazygit ghostty ansible herdr codex gemini pi
+        chdir: ~/dotfiles
+      register: stow_result
+      changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
+
+    - name: Create folders
+      ansible.builtin.import_role:
+        name: folders
+
+    - name: SSH
+      ansible.builtin.import_role:
+        name: ssh
