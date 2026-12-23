@@ -1,13 +1,16 @@
-.PHONY: link stow-all
+ANSIBLE_DIR := ansible_playbooks
+
+.PHONY: help stow-% aplay-%
 
 help:
 	@echo "Available targets:"
-	@echo "  link     - make symbolic links in home folder"
-	@echo "  stow-all - make symbolic links via stow"
+	@echo "  stow-%   - stow target folder"
+	@echo "  aplay-%  - Run target ansible playbook"
 	@echo "  help     - Show this help message"
 
-link:
-	bash scripts/link.sh
 
-stow-all:
-	stow --target=$HOME --ignore='.*\.example' --adopt --verbose zsh ghostty starship nvim actrc
+stow-%:
+	stow --verbose --no-folding --target="$(HOME)" --ignore='.*\.example' $*
+
+aplay-%:
+	cd $(ANSIBLE_DIR) && ansible-playbook --verbose "$*.yml"

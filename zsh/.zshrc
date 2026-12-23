@@ -233,13 +233,6 @@ alias tfa="terraform fmt && terraform validate && terraform apply"
 alias tfls="terraform state list"
 alias tfrm="terraform destroy"
 
-# ----- ansible -----
-function ap() {
-  [[ $# -ne 1 ]] && echo "Usage: $0 <playbook>" >&2 && return 1
-  local playbook_name="$1"
-  ansible-playbook --verbose "$HOME/dotfiles/ansible_playbooks/${playbook_name}.yml"
-}
-
 # ----- docker -----
 alias dcp="docker compose up -d"
 
