@@ -23,7 +23,7 @@
 #   changed_when: false
 #
 # - name: Install codex plugins
-#   ansible.builtin.command: "codex plugin install {{ item }}"
+#   ansible.builtin.command: "codex plugin add {{ item }}"
 #   loop:
 #     - mattpocock-skills@mattpocock
 #     - ponytail@ponytail
