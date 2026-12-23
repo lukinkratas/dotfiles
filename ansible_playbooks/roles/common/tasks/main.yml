@@ -24,7 +24,7 @@
   ansible.builtin.command:
     cmd: >
       stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
-      oh-my-posh zsh nvim lazygit claude codex
+      oh-my-posh zsh nvim lazygit
     chdir: ~/dotfiles
   register: stow_result
   changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)

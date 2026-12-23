@@ -78,7 +78,7 @@
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
-          ghostty ansible herdr
+          ghostty ansible herdr codex pi
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)

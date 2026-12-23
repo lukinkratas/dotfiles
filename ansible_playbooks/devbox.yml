@@ -97,9 +97,18 @@
       ansible.builtin.import_role:
         name: common
 
-    - name: Codex
+    - name: Pi
       ansible.builtin.import_role:
-        name: codex
+        name: pi
+
+    - name: Stow packages (extra)
+      ansible.builtin.command:
+        cmd: >
+          stow --verbose --no-folding --target={{ ansible_facts['env']['HOME'] }} --ignore='.*\.example'
+          pi
+        chdir: ~/dotfiles
+      register: stow_result
+      changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
 
     - name: Set zsh as default shell
       become: true
