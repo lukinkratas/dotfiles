@@ -9,10 +9,6 @@ status_line_use_colors = true
 [tui.model_availability_nux]
 "gpt-6.1-sol" = 4
 
-[marketplaces.mattpocock]
-source_type = "git"
-source = "https://github.com/mattpocock/skills.git"
-
 [marketplaces.ponytail]
 source_type = "git"
 source = "https://github.com/DietrichGebert/ponytail.git"

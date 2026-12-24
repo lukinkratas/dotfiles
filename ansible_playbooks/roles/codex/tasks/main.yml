@@ -12,8 +12,8 @@
 - name: Add codex marketplaces
   ansible.builtin.command: "codex plugin marketplace add {{ item.mp }}"
   loop:
-    - { mp: mattpocock/skills, name: mattpocock}
-    - { mp: alibaba/open-code-review, name: open-code-review }
+    # - { mp: mattpocock/skills, name: mattpocock}
+    # - { mp: alibaba/open-code-review, name: open-code-review }
     - { mp: DietrichGebert/ponytail, name: ponytail }
   when: item.name not in codex_marketplaces.stdout
 
