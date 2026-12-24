@@ -104,6 +104,11 @@ alias lg='lazygit'
 alias ld='lazydocker'
 alias cc="sbx run claude"
 
+function toclipboard() {
+    # OSC 52 copy - works on macos (alt. to pbcopy) and linux
+    printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty
+}
+
 # used for prompting llms
 function tomd {
   local include_tree=false
@@ -117,11 +122,13 @@ function tomd {
     esac
   done
 
+  (( ${#args[@]} == 0 )) && args=(.)
+
   {
     # add tree (optional)
     if $include_tree; then
       echo "### Project Structure"
-      tree -I __pycache__ -I node_modules -I .get -I .venv
+      tree -I __pycache__ -I node_modules -I .git -I .venv
     fi
 
     # add chosen filename and its content
@@ -133,12 +140,12 @@ function tomd {
           if grep -Iq . "$f"; then
             echo
             echo "$f: \`\`\`"
-            cat $f
+            cat "$f"
             echo "\`\`\`"
           fi
         done
       ' _ {} +
-  } | pbcopy
+  } | toclipboard
 }
 
 # ----- git -----
