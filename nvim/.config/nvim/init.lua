@@ -13,6 +13,10 @@ vim.o.mouse = 'a'
 -- Don't show the mode, since it's already in the status line
 vim.o.showmode = false
 
+if vim.fn.has 'linux' == 1 then
+  vim.g.clipboard = 'osc52'
+end
+
 -- Sync clipboard between OS and Neovim.
 vim.schedule(function()
   vim.o.clipboard = 'unnamedplus'
