@@ -4,7 +4,7 @@ description: Log a decision into DECISION_LOG.md. Use when asked "Log a decision
 ---
 # Log a decision
 
-All the important architectural decisions are written in `DECISIONS_LOG.md`. If it does not exist, create one on the first decision.
+All the important project decisions are written in `DECISIONS_LOG.md`. If it does not exist, create one on the first decision.
 
 ### Guidelines
 
