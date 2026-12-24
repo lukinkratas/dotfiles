@@ -100,7 +100,7 @@
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
-          oh-my-posh zsh nvim lazygit ghostty ansible herdr codex gemini pi
+          oh-my-posh zsh nvim lazygit ansible codex gemini pi
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)

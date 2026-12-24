@@ -22,26 +22,26 @@
       register: brew_bundle
       changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
 
-    - name: herdr
-      block:
-        - name: Install herdr
-          ansible.builtin.shell:
-            cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
-            executable: /bin/bash
-            creates: ~/.local/bin/herdr
-
-        - name: List herdr plugins
-          ansible.builtin.command: herdr plugin list
-          register: herdr_plugins
-          changed_when: false
-
-        - name: Install herdr plugins
-          ansible.builtin.command:
-            cmd: "herdr plugin install {{ item }} --yes"
-          loop: 
-            - kryptamine/herdr-auto-title
-            - voice0726/herdr-jump-number
-          when: item not in herdr_plugins.stdout
+    # - name: herdr
+    #   block:
+    #     - name: Install herdr
+    #       ansible.builtin.shell:
+    #         cmd: set -o pipefail && curl -fsSL https://herdr.dev/install.sh | sh
+    #         executable: /bin/bash
+    #         creates: ~/.local/bin/herdr
+    #
+    #     - name: List herdr plugins
+    #       ansible.builtin.command: herdr plugin list
+    #       register: herdr_plugins
+    #       changed_when: false
+    #
+    #     - name: Install herdr plugins
+    #       ansible.builtin.command:
+    #         cmd: "herdr plugin install {{ item }} --yes"
+    #       loop: 
+    #         - kryptamine/herdr-auto-title
+    #         - voice0726/herdr-jump-number
+    #       when: item not in herdr_plugins.stdout
 
     - name: Install AWS CLI v2
       ansible.builtin.shell:
