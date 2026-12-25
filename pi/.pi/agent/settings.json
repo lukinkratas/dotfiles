@@ -7,8 +7,6 @@
   "packages": [
     "npm:pi-web-access",
     "npm:pi-model-sync",
-    "npm:@dietrichgebert/ponytail",
-    "npm:pi-open-code-review",
     "git:github.com/microsoft/TokenEconomizer",
     "git:github.com/DietrichGebert/ponytail"
   ],
