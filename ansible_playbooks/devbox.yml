@@ -8,7 +8,13 @@
   gather_facts: false
 
   environment:
-    PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+    PATH: >-
+      {{ [
+        ansible_facts['env']['HOME'] ~ '/.nvm/current/bin',
+        ansible_facts['env']['HOME'] ~ '/.local/bin',
+        ansible_facts['env']['PATH']
+      ] | join(':') }}
+
 
   tasks:
     - name: Add HashiCorp apt repo
@@ -65,8 +71,6 @@
           - pre-commit
           - gh
           - neovim
-          - nodejs
-          - npm
           - golang-go
           - zsh
           - terraform
@@ -74,6 +78,26 @@
           - google-cloud-cli
         state: present
         update_cache: true
+
+    - name: Nodejs
+      block:
+      - name: Install nvm
+        ansible.builtin.shell:
+          cmd: set -o pipefail && curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.42.0/install.sh | bash
+          executable: /bin/bash
+          creates: ~/.nvm/nvm.sh
+        environment:
+          PROFILE: /dev/null
+
+      - name: Install Node.js LTS
+        ansible.builtin.shell:
+          cmd: |
+            source "$HOME/.nvm/nvm.sh"
+            nvm install --lts
+          executable: /bin/bash
+          creates: ~/.nvm/current/bin/node
+        environment:
+          NVM_SYMLINK_CURRENT: "true"
 
     - name: Install oh-my-posh
       ansible.builtin.shell:
@@ -111,7 +135,7 @@
 
     - name: NPX skills
       block:
-        - name: List NPX skills
+        - name: List npx skills
           ansible.builtin.command: npx skills list --global
           register: npx_skills
           changed_when: false

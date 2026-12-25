@@ -8,7 +8,11 @@
   gather_facts: false
 
   environment:
-    PATH: "{{ ansible_facts['env']['HOME'] }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+    PATH: >-
+      {{ [
+        ansible_facts['env']['HOME'] ~ '/.local/bin',
+        ansible_facts['env']['PATH']
+      ] | join(':') }}
 
   tasks:
     - name: Add HashiCorp apt repo

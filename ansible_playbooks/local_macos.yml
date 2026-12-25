@@ -4,7 +4,11 @@
   gather_facts: true
 
   environment:
-    PATH: "/opt/homebrew/bin:{{ lookup('env', 'PATH') }}"
+    PATH: >-
+      {{ [
+        '/opt/homebrew/bin',
+        ansible_facts['env']['PATH']
+      ] | join(':') }}
 
 
   vars:
@@ -78,7 +82,7 @@
       ansible.builtin.import_role:
         name: pi
 
-    - name: NPX skills
+    - name: npx skills
       block:
         - name: List NPX skills
           ansible.builtin.command: npx skills list --global

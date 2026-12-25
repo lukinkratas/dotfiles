@@ -3,6 +3,7 @@ setopt globdots
 export EDITOR=nvim
 export PATH="$PATH:$HOME/.local/bin:$HOME/.antigravity/antigravity/bin:$HOME/.hunk/bin"
 export XDG_CONFIG_HOME="$HOME/.config"
+export NVM_DIR="$HOME/.nvm"
 
 # add Homebrew to PATH if MacOS
 [[ -f /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
@@ -12,9 +13,13 @@ source <(fzf --zsh)
 
 [[ $OSTYPE == darwin* ]] && source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
+# This loads nvm
+[[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+# This loads nvm bash_completion
+[[ -s "$NVM_DIR/bash_completion" ]] && source "$NVM_DIR/bash_completion"
+
 # The next line updates PATH for the Google Cloud SDK.
 [[ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]] && source "$HOME/google-cloud-sdk/path.zsh.inc"
-
 # The next line enables shell command completion for gcloud.
 [[ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]] && source "$HOME/google-cloud-sdk/completion.zsh.inc"
 
