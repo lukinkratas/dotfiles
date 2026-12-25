@@ -24,6 +24,7 @@ brew "neovim"
 brew "node"
 brew "go"
 brew "hcloud"
+brew "imagemagick"
 
 # Casks
 cask "docker/tap/sbx"

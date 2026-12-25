@@ -76,6 +76,7 @@
           - terraform
           - gnupg
           - google-cloud-cli
+          - imagemagick
         state: present
         update_cache: true
 
