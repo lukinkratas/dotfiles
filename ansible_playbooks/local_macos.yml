@@ -84,20 +84,21 @@
 
     - name: npx skills
       block:
-        - name: List NPX skills
+        - name: List npx skills
           ansible.builtin.command: npx skills list --global
           register: npx_skills
           changed_when: false
 
-        - name: Install agent skills globally
+        - name: Install npx skills globally
           ansible.builtin.command: >-
-            npx --yes skills add {{ item }}
+            npx --yes skills add {{ item.repo }}
             --global
             --agent codex antigravity-cli pi
+            --skill {{ item.skills | default(['*']) | join(' ') }}
             --yes
           loop:
-            - mattpocock/skills
-            - alibaba/open-code-review
+            - { repo: mattpocock/skills }
+            - { repo: alibaba/open-code-review }
           when: item not in npx_skills.stdout
 
     - name: Stow packages
