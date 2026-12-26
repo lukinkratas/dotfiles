@@ -1,8 +1,8 @@
 {
   "lastChangelogVersion": "1.11.0",
   "theme": "dark",
-  "defaultProvider": "nvidia",
-  "defaultModel": "moonshotai/kimi-k3.1-pro",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-web-access",
