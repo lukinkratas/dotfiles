@@ -187,8 +187,10 @@ function git_clone_bare {
   cd $dir || return 1
   echo "gitdir: ./.bare" > .git  # so git commands work from $dir/
 
+  git fetch origin # fetch remote branches
+
   git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" || return 1  # sets refrespec (place for fetched branched)
-  git_worktree_add "$(git symbolic-ref --short HEAD)"  # default branch - main or master
+  git_worktree_add "$(git symbolic-ref --short HEAD)"  # default branch - main
 }
 
 function git_worktree_add {
@@ -214,6 +216,7 @@ function git_worktree_add {
 alias ghal="gh auth login --git-protocol ssh --skip-ssh-key --web"
 alias ghrc="gh repo create"
 alias ghprc="gh pr create"
+alias ghic="gh issue create"
 
 # ----- pre-commit -----
 alias pc="pre-commit"
@@ -223,7 +226,7 @@ alias pcr="pre-commit run --all-files --verbose"
 # ----- hunk -----
 alias hd="hunk diff" # uncommitted only
 alias hs="hunk show" # last commit only
-# alias hdm="hunk diff main...HEAD" # all committed branch work
+# # alias hdm="hunk diff main...HEAD" # all committed branch work
 alias hdm='hunk diff $(git merge-base main HEAD)' # all commited branch work, plus uncommitted edits
 
 # ----- terraform -----
