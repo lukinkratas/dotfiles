@@ -214,6 +214,7 @@ function git_worktree_add {
 alias ghal="gh auth login --git-protocol ssh --skip-ssh-key --web"
 alias ghrc="gh repo create"
 alias ghprc="gh pr create"
+alias ghic="gh issue create"
 
 # ----- pre-commit -----
 alias pc="pre-commit"
@@ -223,8 +224,8 @@ alias pcr="pre-commit run --all-files --verbose"
 # ----- hunk -----
 alias hd="hunk diff" # uncommitted only
 alias hs="hunk show" # last commit only
-# alias hdm="hunk diff main...HEAD" # all committed branch work
-alias hdm='hunk diff $(git merge-base main HEAD)' # all commited branch work, plus uncommitted edits
+# # alias hdm="hunk diff main...HEAD" # all committed branch work
+# alias hdm='hunk diff $(git merge-base main HEAD)' # all commited branch work, plus uncommitted edits
 
 # ----- terraform -----
 # https://github.com/ohmyzsh/ohmyzsh/blob/master/plugins/terraform/README.md
