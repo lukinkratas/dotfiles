@@ -186,16 +186,14 @@ function git_config_personal {
 function git_clone_bare {
   [[ $# -lt 1 ]] && echo "Usage: gcl <url>" >&2 && return 1
   local url="$1"
-  local dir=$(basename "${url%.git}") # repo name without .git
+  local dir=$(basename "${url%.git}")  # repo name without .git
 
   git clone --bare "$url" "$dir/.bare" || return 1
-  echo "gitdir: ./.bare" > "$dir/.git" # so git commands work from $dir/
-  cd $dir
-  git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" # sets refrespec (place for fetched branched)
-  git fetch origin # fetch remote branches
+  cd $dir || return 1
+  echo "gitdir: ./.bare" > .git  # so git commands work from $dir/
 
-  local default="$(git symbolic-ref --short HEAD)"
-  git_worktree_add "$default"
+  git config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" || return 1  # sets refrespec (place for fetched branched)
+  git_worktree_add "$(git symbolic-ref --short HEAD)"  # default branch - main or master
 }
 
 function git_worktree_add {
@@ -204,21 +202,19 @@ function git_worktree_add {
 
   # Find the repo root (works from any subfolder or worktree)
   local common_dir
-  common_dir="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" \
-    || { echo "Not inside a git repo" >&2; return 1 }
+  common_dir="$(git rev-parse --path-format=absolute --git-common-dir)" || return 1
   local root="$(dirname "$common_dir")"
-  local folder="$root/${branch//\//-}"   # sibling: ../repo-branch
+  local folder="$root/${branch//\//-}"
 
-  git fetch origin # fetch remote branches
+  git fetch origin || return 1 # fetch remote branches
 
-  if git show-ref --verify --quiet "refs/heads/$branch" \
-     || git show-ref --verify --quiet "refs/remotes/origin/$branch"; then  # local or remote
+  if [[ -n "$(git branch -a --list "$branch" "remotes/origin/$branch")" ]]; then # local or remote
     git worktree add "$folder" "$branch"
   else  # new
-    git worktree add --no-track -b "$branch" "$folder" "origin/$default"
-  fi && echo "Worktree ready: $folder" && cd $folder
+    git worktree add -b "$branch" "$folder"
+  fi && echo "Worktree ready: $folder" && cd "$folder"
 }
-#
+
 # ----- gh cli -----
 alias ghal="gh auth login --git-protocol ssh --skip-ssh-key --web"
 alias ghrc="gh repo create"
