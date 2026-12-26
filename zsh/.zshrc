@@ -71,6 +71,7 @@ alias rma="rm -RIv *"
 alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
 alias ssh-fwd="ssh -L 8020:localhost:8020"
+alias ssh-gen="ssh-keygen -t ed25519 -f $HOME/.ssh/id_ed22519"
 
 function cs {
   [[ $# -ne 1 ]] && echo "Usage: $0 <directory>" >&2 && return 1
@@ -88,12 +89,6 @@ function md {
   mkdir $@
   # if single arg, then cd into it
   [[ $# -eq 1 ]] && cd $1
-}
-
-function sshgen {
-  [[ $# -ne 1 ]] && echo "Usage: $0 <filename>" >&2 && return 1
-  local filename="$1"
-  ssh-keygen -t ed25519 -f "$HOME/.ssh/id_ed22519_$filename"
 }
 
 # ----- tools -----
