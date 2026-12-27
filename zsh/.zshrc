@@ -72,6 +72,7 @@ alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
 alias ssh-fwd="ssh -L 8020:localhost:8020"
 alias ssh-gen="ssh-keygen -t ed25519 -f $HOME/.ssh/id_ed22519"
+alias pw="playwright-cli"
 
 function cs {
   [[ $# -ne 1 ]] && echo "Usage: $0 <directory>" >&2 && return 1

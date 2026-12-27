@@ -100,6 +100,17 @@
         environment:
           NVM_SYMLINK_CURRENT: "true"
 
+      - name: Install npm packages
+        community.general.npm:
+          name: "{{ item.name }}"
+          global: true
+          state: "{{ item.state | default(omit) }}"
+        loop:
+          - name: cf # cloudflare cli
+          - name: "@playwright/cli"
+            state: latest
+          - name: "@alibaba-group/open-code-review" # ocr
+
     - name: Install oh-my-posh
       ansible.builtin.shell:
         cmd: set -o pipefail && curl -fsSL https://ohmyposh.dev/install.sh | bash -s

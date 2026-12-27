@@ -26,6 +26,17 @@
       register: brew_bundle
       changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
 
+    - name: Install npm packages
+      community.general.npm:
+        name: "{{ item.name }}"
+        global: true
+        state: "{{ item.state | default(omit) }}"
+      loop:
+        - name: cf # cloudflare cli
+        - name: "@playwright/cli"
+          state: latest
+        - name: "@alibaba-group/open-code-review" # ocr
+
     - name: herdr
       block:
         - name: Install herdr
@@ -52,15 +63,6 @@
         cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
         executable: /bin/bash
         creates: ~/.local/bin/aws
-
-    - name: Install NPM packages
-      community.general.npm:
-        name: "{{ item }}"
-        global: true
-        state: latest
-      loop:
-        - cf                                # cloudflare cli
-        - "@alibaba-group/open-code-review" # ocr
 
     - name: Install uv
       ansible.builtin.import_role:
