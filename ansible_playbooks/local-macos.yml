@@ -4,11 +4,11 @@
   gather_facts: true
 
   environment:
-    PATH: "/opt/homebrew/bin:{{ lookup('env', 'PATH') }}"
-
-
-  vars:
-    ansible_python_interpreter: /opt/homebrew/bin/python3
+    PATH: >-
+      {{ [
+        '/opt/homebrew/bin',
+        lookup('env', 'PATH')
+      ] | join(':') }}
 
   tasks:
     - name: Clone dotfiles
@@ -21,6 +21,17 @@
       ansible.builtin.command: brew bundle --file={{ lookup('env', 'HOME') }}/dotfiles/Brewfile
       register: brew_bundle
       changed_when: brew_bundle.stdout is search('^(Installing|Upgrading) ', multiline=true)
+
+    - name: Install npm packages
+      community.general.npm:
+        name: "{{ item.name }}"
+        global: true
+        state: "{{ item.state | default(omit) }}"
+      loop:
+        - name: cf # cloudflare cli
+        - name: "@playwright/cli"
+          state: latest
+        - name: "@alibaba-group/open-code-review" # ocr
 
     # - name: herdr
     #   block:
@@ -49,15 +60,6 @@
         executable: /bin/bash
         creates: ~/.local/bin/aws
 
-    - name: Install NPM packages
-      community.general.npm:
-        name: "{{ item }}"
-        global: true
-        state: latest
-      loop:
-        - cf                                # cloudflare cli
-        - "@alibaba-group/open-code-review" # ocr
-
     - name: Install uv
       ansible.builtin.import_role:
         name: uv
@@ -78,11 +80,33 @@
       ansible.builtin.import_role:
         name: pi
 
+    - name: npx skills
+      block:
+        - name: List npx skills
+          ansible.builtin.command: npx skills list --global
+          register: npx_skills
+          changed_when: false
+
+        - name: Install npx skills globally
+          ansible.builtin.command: >-
+            npx --yes skills add {{ item.repo }}
+            --global
+            --agent codex antigravity-cli pi
+            --skill {{ item.skills | default(['*']) | join(' ') }}
+            --yes
+          loop:
+            - repo: mattpocock/skills
+            - repo: alibaba/open-code-review
+            - repo: modem-dev/hunk
+              skills:
+                - hunk-review
+          when: item.repo not in npx_skills.stdout
+
     - name: Stow packages
       ansible.builtin.command:
         cmd: >
           stow --verbose --no-folding --target={{ lookup('env', 'HOME') }} --ignore='.*\.example'
-          oh-my-posh zsh nvim lazygit ghostty ansible herdr codex gemini pi
+          oh-my-posh zsh nvim lazygit ansible codex gemini pi
         chdir: ~/dotfiles
       register: stow_result
       changed_when: stow_result.stderr is search('^(LINK|UNLINK):', multiline=true)
