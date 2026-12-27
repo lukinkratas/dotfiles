@@ -71,7 +71,7 @@ alias rma="rm -RIv *"
 alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
 alias ssh-fwd="ssh -L 8020:localhost:8020"
-alias ssh-gen="ssh-keygen -t ed25519 -f $HOME/.ssh/id_ed22519"
+alias ssh-gen="ssh-keygen -t ed25519"
 alias pw="playwright-cli"
 
 function cs {
@@ -214,7 +214,7 @@ function git_worktree_add {
 }
 
 # ----- gh cli -----
-alias ghal="gh auth login --git-protocol ssh --skip-ssh-key --web"
+alias ghal="gh auth login --git-protocol ssh"
 alias ghrc="gh repo create"
 alias ghprc="gh pr create"
 alias ghic="gh issue create"
@@ -258,8 +258,8 @@ alias al="aws login"
 alias asls="aws s3 ls"
 
 # ----- gcloud -----
-alias gcal="gcloud auth login --no-launch-browser"
-alias gcal-def="gcloud auth application-default login --no-launch-browser" # for terraform or SDK
+alias gcal="gcloud auth login"
+alias gcal-def="gcloud auth application-default login" # for terraform or SDK
 alias gcsls="gcloud storage ls"
 alias gcprojls="gcloud projects list"
 alias gcprojset="gcloud config set project"
