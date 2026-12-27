@@ -206,3 +206,4 @@
         - gh ssh-key add --title devbox KEY
         - gcloud init
         - gcloud auth login --no-launch-browser
+        - cf auth login --no-browser

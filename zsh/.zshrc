@@ -258,8 +258,8 @@ alias al="aws login"
 alias asls="aws s3 ls"
 
 # ----- gcloud -----
-alias gcal="gcloud auth login"
-alias gcaadl="gcloud auth application-default login" # for terraform or SDK
+alias gcal="gcloud auth login --no-launch-browser"
+alias gcal-def="gcloud auth application-default login --no-launch-browser" # for terraform or SDK
 alias gcsls="gcloud storage ls"
 alias gcprojls="gcloud projects list"
 alias gcprojset="gcloud config set project"
