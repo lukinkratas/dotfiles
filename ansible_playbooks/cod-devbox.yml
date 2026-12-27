@@ -55,9 +55,11 @@
       ansible.builtin.apt:
         name:
           - build-essential
-          - unzip
           - ca-certificates
+          - gnupg
+          - curl
           - git
+          - unzip
           - stow
           - ripgrep
           - fzf

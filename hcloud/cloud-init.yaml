@@ -15,9 +15,6 @@ package_upgrade: true
 packages:
   - ufw
   - fail2ban
-  - git
-  - curl
-  - python3
 
 write_files:
   - path: /etc/ssh/sshd_config.d/00-hardening.conf
