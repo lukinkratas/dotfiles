@@ -60,6 +60,30 @@
         executable: /bin/bash
         creates: ~/.local/bin/aws
 
+    # - name: Google Cloud CLI
+    #   block:
+    #     - name: Download Google Cloud CLI
+    #       ansible.builtin.get_url:
+    #         url: https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-darwin-arm.tar.gz
+    #         dest: ~/google-cloud-cli.tar.gz
+    #         mode: "0644"
+    #       register: gcloud_archive
+    #
+    #     - name: Extract Google Cloud CLI
+    #       ansible.builtin.command:
+    #         cmd: tar -xf {{ gcloud_archive.dest }}
+    #         chdir: "~"
+    #         creates: ~/google-cloud-sdk/install.sh
+    #
+    #     - name: Install Google Cloud CLI
+    #       ansible.builtin.shell:
+    #         cmd: >-
+    #           ./install.sh
+    #           --quiet
+    #           --path-update=false
+    #           --command-completion=false
+    #           --usage-reporting=false
+
     - name: Install uv
       ansible.builtin.import_role:
         name: uv
@@ -118,3 +142,11 @@
     - name: SSH
       ansible.builtin.import_role:
         name: ssh
+
+    - name: Next steps
+      ansible.builtin.debug:
+        msg:
+        - gh auth login
+        - gh ssh-key add --title cod-devbox KEY
+        - gcloud init
+        - gcloud auth login --no-launch-browser

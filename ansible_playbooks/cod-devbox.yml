@@ -76,7 +76,6 @@
           - golang-go
           - zsh
           - terraform
-          - gnupg
           - google-cloud-cli
         state: present
         update_cache: true
@@ -165,3 +164,5 @@
         - gh auth login
         - gh ssh-key add --title cod-devbox KEY
         - databricks auth login
+        - gcloud init
+        - gcloud auth login --no-launch-browser
