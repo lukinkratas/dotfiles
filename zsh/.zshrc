@@ -262,7 +262,7 @@ alias gcal="gcloud auth login"
 alias gcaadl="gcloud auth application-default login" # for terraform or SDK
 alias gcsls="gcloud storage ls"
 alias gcprojls="gcloud projects list"
-alias gcsetproj="gcloud config set project"
+alias gcprojset="gcloud config set project"
 
 # ----- hcloud -----
 alias hcs="hcloud server"
