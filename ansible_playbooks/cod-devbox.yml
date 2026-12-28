@@ -163,5 +163,4 @@
         - git config --global user.name "NAME"
         - gh auth login --git-protocol ssh --web
         - databricks auth login
-        - gcloud init
         - gcloud auth login --no-launch-browser

@@ -147,6 +147,5 @@
         msg:
         - gh auth login --git-protocol ssh
         - aws login --remote
-        - gcloud init
         - gcloud auth login
         - cf auth login

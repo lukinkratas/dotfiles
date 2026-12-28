@@ -208,6 +208,5 @@
         msg:
         - gh auth login --git-protocol ssh --web
         - aws login --remote
-        - gcloud init
         - gcloud auth login --no-launch-browser
         - cf auth login --no-browser
