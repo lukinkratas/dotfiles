@@ -15,6 +15,6 @@
     - npm:pi-web-access
     - npm:pi-model-sync
     # - npm:pi-open-code-review
-    - git:github.com/DietrichGebert/ponytail
+    # - git:github.com/DietrichGebert/ponytail
     - git:github.com/microsoft/TokenEconomizer
   when: item not in pi_list.stdout
