@@ -145,7 +145,8 @@
     - name: Next steps
       ansible.builtin.debug:
         msg:
-        - gh auth login --git-protocol ssh
-        - aws login
-        - gcloud auth login
-        - cf auth login
+          - gh auth login --git-protocol ssh
+          - gh ssh-key add ~/.ssh/id_ed25519.pub --title "macos"
+          - aws login
+          - gcloud auth login
+          - cf auth login

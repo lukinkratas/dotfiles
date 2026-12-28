@@ -1,0 +1,10 @@
+[user]
+    signingkey = ~/.ssh/id_ed25519
+[push]
+	autoSetupRemote = true
+[core]
+	pager = hunk pager
+[gpg]
+	format = ssh
+[commit]
+	gpgsign = true
