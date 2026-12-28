@@ -1,0 +1,5 @@
+- name: Install AWS CLI v2
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
+    executable: /bin/bash
+    creates: ~/.local/bin/aws

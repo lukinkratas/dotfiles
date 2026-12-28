@@ -129,6 +129,10 @@
         dest: ~/dotfiles
         update: true
 
+    - name: Install aws
+      ansible.builtin.import_role:
+        name: aws
+
     - name: Install uv
       ansible.builtin.import_role:
         name: uv
@@ -203,6 +207,7 @@
       ansible.builtin.debug:
         msg:
         - gh auth login --git-protocol ssh --web
+        - aws login --remote
         - gcloud init
         - gcloud auth login --no-launch-browser
         - cf auth login --no-browser

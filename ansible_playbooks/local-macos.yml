@@ -54,11 +54,6 @@
     #         - voice0726/herdr-jump-number
     #       when: item not in herdr_plugins.stdout
 
-    - name: Install AWS CLI v2
-      ansible.builtin.shell:
-        cmd: set -o pipefail && curl -fsSL https://awscli.amazonaws.com/v2/install.sh | bash
-        executable: /bin/bash
-        creates: ~/.local/bin/aws
 
     # - name: Google Cloud CLI
     #   block:
@@ -83,6 +78,10 @@
     #           --path-update=false
     #           --command-completion=false
     #           --usage-reporting=false
+
+    - name: Install aws
+      ansible.builtin.import_role:
+        name: aws
 
     - name: Install uv
       ansible.builtin.import_role:
@@ -147,6 +146,7 @@
       ansible.builtin.debug:
         msg:
         - gh auth login --git-protocol ssh
+        - aws login --remote
         - gcloud init
         - gcloud auth login
         - cf auth login
