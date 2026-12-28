@@ -166,9 +166,14 @@
           loop:
             - repo: mattpocock/skills
             - repo: alibaba/open-code-review
-            - repo: modem-dev/hunk
-              skills:
-                - hunk-review
+            # - repo: modem-dev/hunk
+            #   skills:
+            #     - hunk-review
+            # - repo: DietrichGebert/ponytail
+            #   skills:
+            #     - ponytail-review
+            #     - ponytail-audit
+            #     - ponytail-debt
           when: item.repo not in npx_skills.stdout
 
     - name: Stow packages

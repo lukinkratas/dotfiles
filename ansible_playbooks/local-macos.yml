@@ -146,6 +146,6 @@
       ansible.builtin.debug:
         msg:
         - gh auth login --git-protocol ssh
-        - aws login --remote
+        - aws login
         - gcloud auth login
         - cf auth login
