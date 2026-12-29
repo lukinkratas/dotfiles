@@ -63,6 +63,7 @@
           - unzip
           - stow
           - ripgrep
+          - fd-find
           - fzf
           - bat
           - lazygit

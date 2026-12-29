@@ -11,6 +11,7 @@ brew "hashicorp/tap/terraform"
 brew "databricks/tap/databricks", trusted: true
 brew "oven-sh/bun/bun"
 brew "ripgrep"
+brew "fd"
 brew "fzf"
 brew "bat"
 brew "zsh-syntax-highlighting"
