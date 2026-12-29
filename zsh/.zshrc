@@ -72,7 +72,6 @@ alias reload="source $HOME/.zshrc"
 alias cp="cp -Rv"
 alias ssh-fwd="ssh -L 8020:localhost:8020"
 alias ssh-gen="ssh-keygen -t ed25519"
-alias pw="playwright-cli"
 
 function cs {
   [[ $# -ne 1 ]] && echo "Usage: $0 <directory>" >&2 && return 1
@@ -93,8 +92,9 @@ function md {
 }
 
 # ----- tools -----
-alias grep="grep -Hnr --color=auto "
 alias bat="bat --color=always"
+alias rg="rg --no-ignore --hidden"
+alias fd="fd --no-ignore --hidden"
 alias py="python3"
 alias pip="pip3"
 alias jnb="jupyter notebook"
@@ -104,6 +104,7 @@ alias chrome="open -a 'Google Chrome'"
 alias lg='lazygit'
 alias ld='lazydocker'
 alias cc="sbx run claude"
+alias pw="playwright-cli"
 
 function toclipboard() {
     # OSC 52 copy - works on macos (alt. to pbcopy) and linux
@@ -130,22 +131,19 @@ function tomd {
     if $include_tree; then
       echo "### Project Structure"
       tree -I __pycache__ -I node_modules -I .git -I .venv
+      echo
     fi
 
     # add chosen filename and its content
-    find "${args[@]}" \
-      -type d \( -name __pycache__ -o -name .git -o -name node_modules -o -name .venv \) -prune -o \
-      -type f -exec sh -c '
-        for f; do
-          # omit binaries
-          if grep -Iq . "$f"; then
-            echo
-            echo "$f: \`\`\`"
-            cat "$f"
-            echo "\`\`\`"
-          fi
-        done
-      ' _ {} +
+    fd --no-ignore --hidden --type f \
+      --exclude __pycache__ --exclude .git --exclude node_modules --exclude .venv \
+      "${args[@]}" \
+      --exec sh -c '
+        echo "$0: \`\`\`"
+        cat "$0"
+        echo "\`\`\`"
+        echo
+      ' {}
   } | toclipboard
 }
 
