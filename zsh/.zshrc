@@ -105,6 +105,7 @@ alias lg='lazygit'
 alias ld='lazydocker'
 alias cc="sbx run claude"
 alias pw="playwright-cli"
+alias tree="tree -I __pycache__ -I node_modules -I .git -I .venv"
 
 function toclipboard() {
     # OSC 52 copy - works on macos (alt. to pbcopy) and linux
