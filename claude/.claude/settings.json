@@ -68,12 +68,6 @@
   },
   "outputStyle": "Concise",
   "effortLevel": "xhigh",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high",
-      "autoCompactWindow": 250000
-    }
-  },
   "tui": "fullscreen",
   "theme": "dark"
 }
