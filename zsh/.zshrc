@@ -37,9 +37,7 @@ source <(fzf --zsh)
 # omp
 eval "$(oh-my-posh init zsh)"
 # standard terminal has issues displaying the ANSI characters correctly
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-  eval "$(oh-my-posh init zsh --config $HOME/.config/omp.toml)"
-fi
+[[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && eval "$(oh-my-posh init zsh --config $HOME/.config/omp.toml)"
 
 # ----- cds -----
 alias proj="cd $HOME/projects/ && l"
@@ -94,7 +92,7 @@ function md {
 # ----- tools -----
 alias bat="bat --color=always"
 alias rg="rg --no-ignore --hidden"
-alias fd="fd --no-ignore --hidden"
+alias tree="tree -I __pycache__ -I node_modules -I .git -I .venv"
 alias py="python3"
 alias pip="pip3"
 alias jnb="jupyter notebook"
@@ -105,12 +103,14 @@ alias lg='lazygit'
 alias ld='lazydocker'
 alias cc="sbx run claude"
 alias pw="playwright-cli"
-alias tree="tree -I __pycache__ -I node_modules -I .git -I .venv"
 
-function toclipboard() {
-    # OSC 52 copy - works on macos (alt. to pbcopy) and linux
-    printf '\033]52;c;%s\a' "$(base64 | tr -d '\n')" > /dev/tty
-}
+command -v fdfind >/dev/null \
+  && alias fd="fdfind --no-ignore --hidden" \
+  || alias fd="fd --no-ignore --hidden"
+
+command -v pbcopy >/dev/null \
+  && alias toclipboard="pbcopy" \
+  || alias toclipboard='{ printf "\033]52;c;%s\a" "$(base64 | tr -d "\n")" > /dev/tty; }' # OSC 52 copy - univesal, works on linux and macos
 
 # used for prompting llms
 function tomd {
