@@ -2,14 +2,12 @@
 tap "jandedobbeleer/oh-my-posh"
 tap "databricks/tap"
 tap "hashicorp/tap"
-tap "oven-sh/bun"
 tap "docker/tap"
 
 # Formulae
 brew "jandedobbeleer/oh-my-posh/oh-my-posh"
 brew "hashicorp/tap/terraform"
 brew "databricks/tap/databricks", trusted: true
-brew "oven-sh/bun/bun"
 brew "ripgrep"
 brew "fd"
 brew "fzf"

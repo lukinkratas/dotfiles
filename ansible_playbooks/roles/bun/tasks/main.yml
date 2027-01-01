@@ -1,0 +1,5 @@
+- name: Install bun
+  ansible.builtin.shell:
+    cmd: set -o pipefail && curl -fsSL https://bun.com/install | bash
+    executable: /bin/bash
+    creates: ~/.bun/bin/bun

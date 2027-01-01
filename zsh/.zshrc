@@ -1,7 +1,8 @@
 setopt globdots
 
 export EDITOR=nvim
-export PATH="$PATH:$HOME/.local/bin:$HOME/.antigravity/antigravity/bin:$HOME/.hunk/bin"
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$PATH:$HOME/.local/bin:$BUN_INSTALL/bin:$HOME/.antigravity/antigravity/bin:$HOME/.hunk/bin"
 export XDG_CONFIG_HOME="$HOME/.config"
 export NVM_DIR="$HOME/.nvm"
 
@@ -359,3 +360,10 @@ function extract {
     echo -e "$1 is not a valid file."
   fi
 }
+
+# bun completions
+[ -s "/Users/lukin/.bun/_bun" ] && source "/Users/lukin/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
