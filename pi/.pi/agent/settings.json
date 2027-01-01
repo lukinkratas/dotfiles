@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "theme": "dark",
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-6.3-astra",
@@ -7,8 +7,7 @@
   "packages": [
     "npm:pi-web-access",
     "npm:pi-model-sync",
-    "git:github.com/microsoft/TokenEconomizer",
-    "git:github.com/DietrichGebert/ponytail"
+    "git:github.com/microsoft/TokenEconomizer"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.49.0"
