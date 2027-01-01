@@ -39,6 +39,7 @@ cask "docker-desktop"
 cask "ollama-app"
 cask "claude"
 cask "gcloud-cli"
+cask "arduino-ide"
 
 # Fonts
 cask "font-0xproto-nerd-font"
