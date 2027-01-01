@@ -117,6 +117,14 @@ function tomd {
   local include_tree=false
   local args=()
 
+
+  function _tomd_file {
+    echo "$1: \`\`\`"
+    cat "$1"
+    echo "\`\`\`"
+    echo
+  }
+
   # parse args
   for arg in "$@"; do
     case "$arg" in
@@ -135,16 +143,24 @@ function tomd {
       echo
     fi
 
-    # add chosen filename and its content
-    fd --no-ignore --hidden --type f \
-      --exclude __pycache__ --exclude .git --exclude node_modules --exclude .venv \
-      "${args[@]}" \
-      --exec sh -c '
-        echo "$0: \`\`\`"
-        cat "$0"
-        echo "\`\`\`"
-        echo
-      ' {}
+    # add files
+    for arg in "${args[@]}"; do
+      if [[ -f "$arg" ]]; then
+        _tomd_file "$arg"
+      elif [[ -d "$arg" ]]; then
+        # TODO: use _tomd_file
+        fd --no-ignore --hidden --type f \
+          --exclude __pycache__ --exclude .git --exclude node_modules --exclude .venv \
+          . "$arg" \
+          --exec sh -c '
+            echo "$0: \`\`\`"
+            cat "$0"
+            echo "\`\`\`"
+            echo
+          ' {}
+      fi
+    done
+
   } | toclipboard
 }
 
